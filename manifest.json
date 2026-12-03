@@ -1,7 +1,7 @@
 {
-  "name": "ResolveAqui! | Reparos Locais",
-  "short_name": "ResolveAqui!",
-  "description": "Peça orçamentos de reparos residenciais grátis ou capte clientes direto no WhatsApp.",
+  "name": "Arruma Aqui! | Reparos e Serviços Locais",
+  "short_name": "Arruma Aqui!",
+  "description": "Conectando moradores e profissionais locais para reparos residenciais direto no WhatsApp.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -9,7 +9,6 @@
   "background_color": "#000000",
   "theme_color": "#000000",
   "lang": "pt-BR",
-  "categories": ["utilities", "business", "lifestyle"],
   "icons": [
     {
       "src": "./icon-192.png?v=2",
