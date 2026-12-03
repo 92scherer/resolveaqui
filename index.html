@@ -9,6 +9,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Orçamento Relâmpago" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -494,7 +496,7 @@
 
 
   <!-- =====================================================================
-       LÓGICA DO APLICATIVO + SINCRONIZAÇÃO GOOGLE APPS SCRIPT
+       LÓGICA DO APLICATIVO + SINCRONIZAÇÃO GOOGLE APPS SCRIPT + PWA SW
        ===================================================================== -->
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw7YYqZLBvA978gKscHgja0La8E7LxRcfI3PG1tSAo-m7odH3AZ7ASVyMrhiaZp8GYY/exec";
@@ -1229,6 +1231,17 @@
         el.classList.add("hidden");
         el.classList.remove("flex");
       }, 3000);
+    }
+
+    // =========================================================================
+    // REGISTRO DO SERVICE WORKER (PWA)
+    // =========================================================================
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.warn("Erro ao registrar Service Worker:", err);
+        });
+      });
     }
   </script>
 </body>
