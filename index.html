@@ -312,22 +312,40 @@
            VISÃO 2: MURAL DO PROFISSIONAL (CAPTAR CLIENTES)
            ================================================================= -->
       <section id="proView" class="hidden space-y-4">
-        <div id="proAccountBanner" class="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <p id="proBannerTitle" class="text-xs font-black text-white truncate">
-              Modo Visitante (Visualize os pedidos abertos)
-            </p>
-            <p id="proBannerSub" class="text-[11px] text-zinc-400 truncate mt-0.5">
-              Ative seu perfil profissional para enviar orçamentos ilimitados no WhatsApp.
-            </p>
+        <div id="proAccountBanner" class="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p id="proBannerTitle" class="text-xs font-black text-white truncate">
+                Modo Visitante (Visualize os pedidos abertos)
+              </p>
+              <p id="proBannerSub" class="text-[11px] text-zinc-400 truncate mt-0.5">
+                Ative seu perfil profissional para enviar orçamentos ilimitados no WhatsApp.
+              </p>
+            </div>
+            <button
+              type="button"
+              onclick="openProviderModal()"
+              class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-black shrink-0 transition-colors"
+            >
+              Ativar Perfil
+            </button>
           </div>
-          <button
-            type="button"
-            onclick="openProviderModal()"
-            class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-black shrink-0 transition-colors"
-          >
-            Ativar Perfil
-          </button>
+
+          <!-- CARD DE INDICAÇÃO DO PROFISSIONAL ATIVO -->
+          <div id="proReferralCard" class="hidden pt-3 border-t border-zinc-800/80 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400 block">Seu Cupom de Indicação</span>
+              <span id="proMyCouponBadge" class="text-xs font-black text-white font-mono">RESOLVE10</span>
+            </div>
+            <button
+              type="button"
+              onclick="shareMyReferralCoupon()"
+              class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-400 text-[11px] font-black flex items-center gap-1.5 shrink-0 transition-colors"
+            >
+              <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+              <span>Indicar Colega</span>
+            </button>
+          </div>
         </div>
 
         <div class="space-y-2.5">
@@ -361,7 +379,7 @@
 
 
   <!-- =====================================================================
-       MODAL: CADASTRO E ATIVAÇÃO PIX DO PROFISSIONAL
+       MODAL: CADASTRO, CUPOM DE INDICAÇÃO E ATIVAÇÃO PIX DO PROFISSIONAL
        ===================================================================== -->
   <div id="providerModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4 overflow-y-auto">
     <div class="w-full max-w-md bg-zinc-950 border-t sm:border border-zinc-800 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 animate-slide-up shadow-2xl max-h-[92vh] overflow-y-auto">
@@ -436,10 +454,35 @@
           />
         </div>
 
+        <!-- CUPOM DE INDICAÇÃO -->
+        <div>
+          <label class="block text-xs font-bold text-zinc-300 mb-1">Cupom de Indicação (Opcional)</label>
+          <div class="flex gap-2">
+            <input
+              type="text"
+              id="proCouponInput"
+              placeholder="Ex: RESOLVE10"
+              class="flex-1 bg-zinc-900 border border-zinc-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-xs font-black uppercase tracking-wider text-white placeholder-zinc-500 outline-none"
+            />
+            <button
+              type="button"
+              onclick="applyReferralCoupon()"
+              class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-extrabold text-amber-400 shrink-0 transition-colors"
+            >
+              Aplicar
+            </button>
+          </div>
+          <p id="couponFeedbackMsg" class="hidden text-[11px] font-bold mt-1.5"></p>
+        </div>
+
+        <!-- BLOCO DE PAGAMENTO PIX -->
         <div class="p-4 rounded-2xl bg-zinc-900 border border-amber-500/40 space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-black text-amber-400">Plano Profissional (30 dias)</span>
-            <span class="text-base font-black text-white tabular-nums">R$ 29,90/mês</span>
+            <div class="text-right">
+              <span id="proOriginalPriceStrike" class="hidden text-[11px] text-zinc-500 line-through mr-1.5 tabular-nums">R$ 29,90</span>
+              <span id="proPlanPriceDisplay" class="text-base font-black text-white tabular-nums">R$ 29,90/mês</span>
+            </div>
           </div>
           <p class="text-[11px] text-zinc-400 leading-relaxed">
             Libere o contato direto no WhatsApp de todos os moradores da sua região. O lucro do serviço é 100% seu.
@@ -549,12 +592,23 @@
 
 
   <!-- =====================================================================
-       LÓGICA DO APLICATIVO + SINCRONIZAÇÃO GOOGLE APPS SCRIPT + PWA
+       LÓGICA DO APLICATIVO + CUPONS + GOOGLE APPS SCRIPT + PWA
        ===================================================================== -->
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw7YYqZLBvA978gKscHgja0La8E7LxRcfI3PG1tSAo-m7odH3AZ7ASVyMrhiaZp8GYY/exec";
     const ADMIN_WHATSAPP = "5551992743197";
     const ADMIN_PIN = "1992";
+
+    const PIX_FULL_PRICE = "00020126650014BR.GOV.BCB.PIX0122scherer1992@icloud.com0218ResolveAquiApp520400005303986540529.905802BR5916CRISTIAN SCHERER6009SAO PAULO62070503***6304A1B2";
+    const PIX_DISCOUNT_PRICE = "00020126650014BR.GOV.BCB.PIX0122scherer1992@icloud.com0218ResolveAquiApp520400005303986540519.905802BR5916CRISTIAN SCHERER6009SAO PAULO62070503***6304D4E5";
+
+    const DEFAULT_COUPONS = [
+      "RESOLVE10",
+      "PARCEIRO10",
+      "TIKVA10",
+      "CRISTIAN10",
+      "VIP10"
+    ];
 
     const STORAGE_REQUESTS_KEY = "resolveaqui_requests_v1";
     const STORAGE_PROVIDER_KEY = "resolveaqui_provider_v1";
@@ -578,10 +632,12 @@
     let selectedProFilter = "Todas";
     let logoClicks = 0;
     let deferredInstallPrompt = null;
+    let appliedCouponCode = "";
 
     document.addEventListener("DOMContentLoaded", () => {
       lucide.createIcons();
       loadInitialData();
+      checkUrlReferralParam();
       renderCategorySelector();
       renderProCategoryFilters();
       updateProviderUI();
@@ -609,6 +665,96 @@
       }, 2000);
     });
 
+    // =========================================================================
+    // SISTEMA DE CUPOM DE INDICAÇÃO (IGUAL PAYFRETE)
+    // =========================================================================
+    function generateCouponFromName(name) {
+      const firstWord = String(name || "PRO")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-zA-Z0-9]/g, "")
+        .toUpperCase()
+        .slice(0, 8);
+      return (firstWord || "RESOLVE") + "10";
+    }
+
+    function checkUrlReferralParam() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const ref = (params.get("cupom") || params.get("ref") || "").trim().toUpperCase();
+        if (ref) {
+          const input = document.getElementById("proCouponInput");
+          if (input) input.value = ref;
+          applyReferralCoupon(true);
+        }
+      } catch (e) {}
+    }
+
+    function applyReferralCoupon(silent = false) {
+      const input = document.getElementById("proCouponInput");
+      const feedback = document.getElementById("couponFeedbackMsg");
+      const priceDisplay = document.getElementById("proPlanPriceDisplay");
+      const originalStrike = document.getElementById("proOriginalPriceStrike");
+      const pixInput = document.getElementById("proPixKeyInput");
+
+      const code = (input?.value || "").trim().toUpperCase();
+      if (!code) {
+        appliedCouponCode = "";
+        feedback.className = "text-[11px] font-bold mt-1.5 text-red-400";
+        feedback.textContent = "Digite um código de cupom antes de aplicar.";
+        feedback.classList.remove("hidden");
+        return;
+      }
+
+      const providerCoupons = allProvidersList
+        .map(p => (p.myCoupon || generateCouponFromName(p.name)).toUpperCase());
+
+      const isValid = DEFAULT_COUPONS.includes(code) || providerCoupons.includes(code);
+
+      if (isValid) {
+        appliedCouponCode = code;
+        input.value = code;
+        feedback.className = "text-[11px] font-bold mt-1.5 text-emerald-400";
+        feedback.textContent = `✓ Cupom ${code} aplicado! R$ 10,00 de desconto no 1º mês (R$ 19,90).`;
+        feedback.classList.remove("hidden");
+
+        originalStrike.classList.remove("hidden");
+        priceDisplay.textContent = "R$ 19,90/mês";
+        priceDisplay.className = "text-base font-black text-emerald-400 tabular-nums";
+        pixInput.value = PIX_DISCOUNT_PRICE;
+
+        if (!silent) showToast(`Cupom ${code} aplicado com sucesso!`);
+      } else {
+        appliedCouponCode = "";
+        feedback.className = "text-[11px] font-bold mt-1.5 text-red-400";
+        feedback.textContent = "Cupom não encontrado. Verifique o código com quem te indicou.";
+        feedback.classList.remove("hidden");
+
+        originalStrike.classList.add("hidden");
+        priceDisplay.textContent = "R$ 29,90/mês";
+        priceDisplay.className = "text-base font-black text-white tabular-nums";
+        pixInput.value = PIX_FULL_PRICE;
+
+        if (!silent) showToast("Cupom inválido.");
+      }
+    }
+
+    function shareMyReferralCoupon() {
+      if (!currentProvider) return;
+      const myCode = currentProvider.myCoupon || generateCouponFromName(currentProvider.name);
+      const baseUrl = window.location.origin + window.location.pathname;
+      const shareUrl = `${baseUrl}?cupom=${encodeURIComponent(myCode)}`;
+
+      const msg =
+        `Fala parceiro! Tô usando o *ResolveAqui!* ⚡ para pegar clientes de reparos direto no WhatsApp sem pagar comissão por serviço.\n\n` +
+        `Usa meu cupom *${myCode}* no cadastro para ganhar *R$ 10 de desconto* na assinatura:\n${shareUrl}`;
+
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    // =========================================================================
+    // BANNER DISCRETO DE INSTALAÇÃO PWA (iPhone & Android)
+    // =========================================================================
     function setupPwaInstallBanner() {
       const banner = document.getElementById("pwaInstallBanner");
       const instructionEl = document.getElementById("pwaInstallInstruction");
@@ -673,6 +819,9 @@
       } catch (e) {}
     }
 
+    // =========================================================================
+    // COMUNICAÇÃO COM GOOGLE APPS SCRIPT
+    // =========================================================================
     async function callCloudAPI(payload) {
       const response = await fetch(APPS_SCRIPT_URL, {
         method: "POST",
@@ -1065,6 +1214,10 @@
         document.getElementById("proSpecialtyInput").value = currentProvider.specialty || "Todas";
         document.getElementById("proPhoneInput").value = currentProvider.phone || "";
         document.getElementById("proCityInput").value = currentProvider.city || "";
+        if (currentProvider.couponUsed) {
+          document.getElementById("proCouponInput").value = currentProvider.couponUsed;
+          applyReferralCoupon(true);
+        }
       }
       modal.classList.remove("hidden");
       modal.classList.add("flex");
@@ -1094,7 +1247,15 @@
       const specialty = document.getElementById("proSpecialtyInput").value;
       const phone = document.getElementById("proPhoneInput").value.trim();
       const city = document.getElementById("proCityInput").value.trim();
+      const rawCoupon = document.getElementById("proCouponInput").value.trim().toUpperCase();
       const btn = document.getElementById("saveProBtn");
+
+      if (rawCoupon && !appliedCouponCode) {
+        applyReferralCoupon(true);
+      }
+
+      const myOwnCoupon = currentProvider?.myCoupon || generateCouponFromName(name);
+      const finalPriceText = appliedCouponCode ? "R$ 19,90/mês (com cupom)" : "R$ 29,90/mês";
 
       currentProvider = {
         id: currentProvider?.id || ("pro_" + Date.now()),
@@ -1102,6 +1263,8 @@
         specialty,
         phone,
         city,
+        couponUsed: appliedCouponCode || "",
+        myCoupon: myOwnCoupon,
         active: true,
         activatedAt: Date.now()
       };
@@ -1114,12 +1277,15 @@
       localStorage.setItem(STORAGE_PROVIDER_KEY, JSON.stringify(currentProvider));
       updateProviderUI();
 
+      const couponLine = appliedCouponCode ? `🎟️ *Cupom aplicado:* ${appliedCouponCode}\n` : "";
+
       const msgAdmin =
         `Olá! Acabei de ativar meu perfil no *ResolveAqui!* ⚡\n\n` +
         `👷 *Profissional:* ${name}\n` +
         `🛠️ *Área:* ${specialty}\n` +
         `📍 *Região:* ${city}\n` +
-        `💳 *Plano:* R$ 29,90/mês via Pix\n\n` +
+        couponLine +
+        `💳 *Plano:* ${finalPriceText} via Pix\n\n` +
         `_(Segue comprovante abaixo)_`;
 
       window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(msgAdmin)}`, "_blank");
@@ -1151,6 +1317,8 @@
         specialty,
         phone,
         city,
+        couponUsed: appliedCouponCode || "",
+        myCoupon: generateCouponFromName(name),
         active: true,
         demo: true
       };
@@ -1166,11 +1334,19 @@
       const headerBtn = document.getElementById("providerHeaderBtnText");
       const bannerTitle = document.getElementById("proBannerTitle");
       const bannerSub = document.getElementById("proBannerSub");
+      const referralCard = document.getElementById("proReferralCard");
+      const myCouponBadge = document.getElementById("proMyCouponBadge");
 
       if (currentProvider && currentProvider.active) {
         headerBtn.textContent = currentProvider.name.split(" ")[0];
         bannerTitle.textContent = `✓ Perfil Ativo: ${currentProvider.name}`;
         bannerSub.textContent = `${currentProvider.specialty} • ${currentProvider.city}`;
+
+        if (referralCard && myCouponBadge) {
+          myCouponBadge.textContent = currentProvider.myCoupon || generateCouponFromName(currentProvider.name);
+          referralCard.classList.remove("hidden");
+        }
+
         if (currentProvider.specialty && currentProvider.specialty !== "Todas") {
           selectedProFilter = currentProvider.specialty;
           renderProCategoryFilters();
@@ -1179,6 +1355,7 @@
         headerBtn.textContent = "Perfil Suspenso";
         bannerTitle.textContent = `⚠️ Perfil Aguardando Ativação: ${currentProvider.name}`;
         bannerSub.textContent = "Envie o comprovante Pix para liberar o contato com os clientes.";
+        referralCard?.classList.add("hidden");
       }
     }
 
@@ -1234,6 +1411,9 @@
         const waLink = cleanPhone
           ? `https://wa.me/55${cleanPhone}?text=${encodeURIComponent(`Olá ${p.name}, sobre seu cadastro no ResolveAqui!:`)}`
           : "#";
+        const couponInfo = p.couponUsed
+          ? `<span class="inline-block px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 text-[10px] font-black">Cupom usado: ${escapeHTML(p.couponUsed)}</span>`
+          : "";
 
         return `
           <div class="p-4 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-2.5">
@@ -1246,7 +1426,10 @@
               </span>
             </div>
             <p class="text-xs text-zinc-400">${escapeHTML(p.specialty)} • ${escapeHTML(p.city)}</p>
-            <p class="text-[11px] text-amber-400 font-bold">WhatsApp: ${escapeHTML(p.phone)}</p>
+            <div class="flex items-center justify-between flex-wrap gap-1">
+              <p class="text-[11px] text-amber-400 font-bold">WhatsApp: ${escapeHTML(p.phone)}</p>
+              ${couponInfo}
+            </div>
 
             <div class="grid grid-cols-2 gap-2 pt-1">
               <button
