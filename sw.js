@@ -1,11 +1,12 @@
-const CACHE_NAME = "orcamento-relampago-v1";
+const CACHE_NAME = "resolveaqui-v2";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
-  "./manifest.json"
+  "./manifest.json",
+  "./icon-192.png",
+  "./icon-512.png"
 ];
 
-// Instalação: armazena os arquivos base
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
@@ -15,7 +16,6 @@ self.addEventListener("install", (event) => {
   self.skipWaiting();
 });
 
-// Ativação: remove caches antigos
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -29,11 +29,8 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// Estratégia Network-First (sempre busca atualizado na rede, usa cache se offline)
 self.addEventListener("fetch", (event) => {
   const req = event.request;
-
-  // Ignora requisições POST e chamadas ao Google Apps Script
   if (req.method !== "GET" || req.url.includes("script.google.com")) {
     return;
   }
