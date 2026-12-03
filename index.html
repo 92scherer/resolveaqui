@@ -80,7 +80,7 @@
     <main class="w-full max-w-2xl mx-auto px-4 sm:px-6 pt-4 pb-6 flex-1">
 
       <!-- CABEÇALHO -->
-      <header class="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-zinc-800/90">
+      <header class="flex items-center justify-between gap-2 pb-4 mb-4 border-b border-zinc-800/90">
         <div id="brandLogoTrigger" class="flex items-center gap-3 cursor-pointer select-none min-w-0">
           <div class="w-12 h-12 rounded-2xl bg-amber-500 text-black flex items-center justify-center shadow-lg amber-glow shrink-0">
             <i data-lucide="zap" class="w-7 h-7 stroke-[2.5] fill-black"></i>
@@ -115,6 +115,42 @@
           </button>
         </div>
       </header>
+
+      <!-- BANNER DISCRETO DE INSTALAÇÃO PWA (iPhone / Android) -->
+      <div id="pwaInstallBanner" class="hidden mb-4 rounded-2xl bg-zinc-950 border border-amber-500/35 px-3.5 py-3 flex items-center justify-between gap-3 shadow-lg">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0">
+            <i data-lucide="smartphone" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-xs font-black text-white leading-tight">
+              Instalar o ResolveAqui! no celular
+            </p>
+            <p id="pwaInstallInstruction" class="text-[11px] text-zinc-400 leading-snug mt-0.5">
+              Adicione à tela inicial para acesso rápido sem navegador.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            id="pwaNativeInstallBtn"
+            onclick="triggerPwaInstall()"
+            class="hidden px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-[11px] font-black transition-colors"
+          >
+            Instalar
+          </button>
+          <button
+            type="button"
+            onclick="dismissPwaBanner()"
+            class="w-7 h-7 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center transition-colors"
+            title="Fechar aviso"
+          >
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
 
       <!-- SELETOR DE MODO (MORADOR vs MURAL DO PROFISSIONAL) -->
       <div class="grid grid-cols-2 gap-2 bg-zinc-900 p-1.5 rounded-2xl border border-zinc-800 mb-5">
@@ -496,7 +532,7 @@
 
 
   <!-- =====================================================================
-       LÓGICA DO APLICATIVO + SINCRONIZAÇÃO GOOGLE APPS SCRIPT + PWA SW
+       LÓGICA DO APLICATIVO + SINCRONIZAÇÃO GOOGLE APPS SCRIPT + PWA
        ===================================================================== -->
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw7YYqZLBvA978gKscHgja0La8E7LxRcfI3PG1tSAo-m7odH3AZ7ASVyMrhiaZp8GYY/exec";
@@ -506,6 +542,7 @@
     const STORAGE_REQUESTS_KEY = "resolveaqui_requests_v1";
     const STORAGE_PROVIDER_KEY = "resolveaqui_provider_v1";
     const STORAGE_ALL_PROVIDERS_KEY = "resolveaqui_all_providers_v1";
+    const STORAGE_PWA_DISMISSED_KEY = "resolveaqui_pwa_banner_dismissed_v1";
 
     const CATEGORIES = [
       { name: "Elétrica", icon: "zap" },
@@ -523,6 +560,7 @@
     let currentProvider = null;
     let selectedProFilter = "Todas";
     let logoClicks = 0;
+    let deferredInstallPrompt = null;
 
     document.addEventListener("DOMContentLoaded", () => {
       lucide.createIcons();
@@ -532,6 +570,7 @@
       updateProviderUI();
       renderAllLists();
       setupAdminTrigger();
+      setupPwaInstallBanner();
 
       syncCloudData(false);
       setInterval(() => syncCloudData(false), 20000);
@@ -553,6 +592,78 @@
       }, 2000);
     });
 
+    // =========================================================================
+    // BANNER DISCRETO DE INSTALAÇÃO PWA (iPhone & Android)
+    // =========================================================================
+    function setupPwaInstallBanner() {
+      const banner = document.getElementById("pwaInstallBanner");
+      const instructionEl = document.getElementById("pwaInstallInstruction");
+      const nativeBtn = document.getElementById("pwaNativeInstallBtn");
+      if (!banner) return;
+
+      // Não exibe se já estiver rodando como app instalado (standalone)
+      const isStandalone =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+      if (isStandalone) return;
+
+      // Não exibe se o usuário já fechou o aviso
+      if (localStorage.getItem(STORAGE_PWA_DISMISSED_KEY) === "1") return;
+
+      const ua = window.navigator.userAgent || "";
+      const isIOS = /iPhone|iPad|iPod/i.test(ua);
+      const isAndroid = /Android/i.test(ua);
+
+      if (isIOS) {
+        instructionEl.innerHTML =
+          `No Safari, toque em <strong class="text-amber-400">Compartilhar (⬆️)</strong> e em <strong class="text-white">"Adicionar à Tela de Início"</strong>.`;
+        banner.classList.remove("hidden");
+        lucide.createIcons();
+      } else if (isAndroid) {
+        instructionEl.innerHTML =
+          `Toque no menu <strong class="text-amber-400">(⋮)</strong> do navegador e em <strong class="text-white">"Instalar aplicativo"</strong>.`;
+        banner.classList.remove("hidden");
+        lucide.createIcons();
+      }
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (localStorage.getItem(STORAGE_PWA_DISMISSED_KEY) !== "1") {
+          instructionEl.textContent = "Instale grátis na tela inicial para abrir com 1 toque.";
+          nativeBtn?.classList.remove("hidden");
+          banner.classList.remove("hidden");
+          lucide.createIcons();
+        }
+      });
+
+      window.addEventListener("appinstalled", () => {
+        banner.classList.add("hidden");
+        deferredInstallPrompt = null;
+        showToast("ResolveAqui! instalado na tela inicial!");
+      });
+    }
+
+    async function triggerPwaInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      if (choice && choice.outcome === "accepted") {
+        document.getElementById("pwaInstallBanner")?.classList.add("hidden");
+      }
+      deferredInstallPrompt = null;
+    }
+
+    function dismissPwaBanner() {
+      document.getElementById("pwaInstallBanner")?.classList.add("hidden");
+      try {
+        localStorage.setItem(STORAGE_PWA_DISMISSED_KEY, "1");
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // COMUNICAÇÃO COM GOOGLE APPS SCRIPT
+    // =========================================================================
     async function callCloudAPI(payload) {
       const response = await fetch(APPS_SCRIPT_URL, {
         method: "POST",
