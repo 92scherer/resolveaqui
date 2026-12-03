@@ -1,49 +1,40 @@
-const CACHE_NAME = "resolveaqui-v2";
-const ASSETS_TO_CACHE = [
+const CACHE_NAME = "arrumaaqui-v1";
+
+const STATIC_ASSETS = [
   "./",
   "./index.html",
-  "./manifest.json",
-  "./icon-192.png",
-  "./icon-512.png"
+  "./manifest.json?v=2",
+  "./icon-192.png?v=2",
+  "./icon-512.png?v=2"
 ];
 
+// Instalação: guarda os arquivos principais em cache
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS_TO_CACHE).catch(() => {});
+      return cache.addAll(STATIC_ASSETS);
     })
   );
   self.skipWaiting();
 });
 
+// Ativação: remove versões antigas do cache (ex: resolveaqui)
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(
         keys
           .filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
+          .map((oldKey) => caches.delete(oldKey))
       )
     )
   );
   self.clients.claim();
 });
 
+// Interceptação: ignora chamadas da API do Google Apps Script e usa Network-First no app
 self.addEventListener("fetch", (event) => {
-  const req = event.request;
-  if (req.method !== "GET" || req.url.includes("script.google.com")) {
-    return;
-  }
+  const { request } = event;
 
-  event.respondWith(
-    fetch(req)
-      .then((networkRes) => {
-        if (networkRes && networkRes.status === 200 && req.url.startsWith(self.location.origin)) {
-          const resClone = networkRes.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, resClone));
-        }
-        return networkRes;
-      })
-      .catch(() => caches.match(req))
-  );
-});
+  if (request.method !== "GET") return;
+  if (request.url.includes("script
