@@ -331,11 +331,17 @@
             </button>
           </div>
 
-          <!-- CARD DE INDICAÇÃO DO PROFISSIONAL ATIVO -->
+          <!-- CARD DE INDICAÇÃO DO PROFISSIONAL ATIVO + CONTADOR -->
           <div id="proReferralCard" class="hidden pt-3 border-t border-zinc-800/80 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400 block">Seu Cupom de Indicação</span>
-              <span id="proMyCouponBadge" class="text-xs font-black text-white font-mono">RESOLVE10</span>
+              <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+                <span id="proMyCouponBadge" class="text-xs font-black text-white font-mono">RESOLVE10</span>
+                <span id="proReferralCountBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-900 border border-zinc-700 text-[10px] font-extrabold text-zinc-300 tabular-nums">
+                  <i data-lucide="users" class="w-3 h-3 text-amber-400"></i>
+                  <span id="proReferralCountText">0 colegas indicados</span>
+                </span>
+              </div>
             </div>
             <button
               type="button"
@@ -666,7 +672,7 @@
     });
 
     // =========================================================================
-    // SISTEMA DE CUPOM DE INDICAÇÃO (IGUAL PAYFRETE)
+    // SISTEMA DE CUPOM DE INDICAÇÃO + CONTADOR DE COLEGAS INDICADOS
     // =========================================================================
     function generateCouponFromName(name) {
       const firstWord = String(name || "PRO")
@@ -676,6 +682,16 @@
         .toUpperCase()
         .slice(0, 8);
       return (firstWord || "RESOLVE") + "10";
+    }
+
+    function countReferralsForCoupon(couponCode, excludeProviderId = "") {
+      const target = String(couponCode || "").trim().toUpperCase();
+      if (!target || !Array.isArray(allProvidersList)) return 0;
+
+      return allProvidersList.filter(p => {
+        if (excludeProviderId && String(p.id) === String(excludeProviderId)) return false;
+        return String(p.couponUsed || "").trim().toUpperCase() === target;
+      }).length;
     }
 
     function checkUrlReferralParam() {
@@ -871,9 +887,10 @@
               );
               if (updatedMe) {
                 currentProvider.active = updatedMe.active;
+                if (updatedMe.myCoupon) currentProvider.myCoupon = updatedMe.myCoupon;
                 localStorage.setItem(STORAGE_PROVIDER_KEY, JSON.stringify(currentProvider));
-                updateProviderUI();
               }
+              updateProviderUI();
             }
           }
           setCloudStatus("ok", "Nuvem conectada");
@@ -919,6 +936,7 @@
         proView.classList.remove("hidden");
         tabPro.className = "py-3 rounded-xl text-xs font-black transition-all bg-amber-500 text-black shadow-md flex items-center justify-center gap-2";
         tabClient.className = "py-3 rounded-xl text-xs font-bold transition-all text-zinc-400 hover:text-white flex items-center justify-center gap-2";
+        updateProviderUI();
         renderProBoard();
       }
       lucide.createIcons();
@@ -1295,6 +1313,7 @@
         if (res && res.ok && Array.isArray(res.providers)) {
           allProvidersList = res.providers;
           localStorage.setItem(STORAGE_ALL_PROVIDERS_KEY, JSON.stringify(allProvidersList));
+          updateProviderUI();
         }
       } catch (e) {}
 
@@ -1336,6 +1355,8 @@
       const bannerSub = document.getElementById("proBannerSub");
       const referralCard = document.getElementById("proReferralCard");
       const myCouponBadge = document.getElementById("proMyCouponBadge");
+      const countBadge = document.getElementById("proReferralCountBadge");
+      const countText = document.getElementById("proReferralCountText");
 
       if (currentProvider && currentProvider.active) {
         headerBtn.textContent = currentProvider.name.split(" ")[0];
@@ -1343,7 +1364,22 @@
         bannerSub.textContent = `${currentProvider.specialty} • ${currentProvider.city}`;
 
         if (referralCard && myCouponBadge) {
-          myCouponBadge.textContent = currentProvider.myCoupon || generateCouponFromName(currentProvider.name);
+          const myCode = currentProvider.myCoupon || generateCouponFromName(currentProvider.name);
+          myCouponBadge.textContent = myCode;
+
+          const totalReferred = countReferralsForCoupon(myCode, currentProvider.id);
+          if (countText && countBadge) {
+            countText.textContent = totalReferred === 1
+              ? "1 colega indicado"
+              : `${totalReferred} colegas indicados`;
+
+            if (totalReferred > 0) {
+              countBadge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-extrabold text-emerald-400 tabular-nums";
+            } else {
+              countBadge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-900 border border-zinc-700 text-[10px] font-extrabold text-zinc-300 tabular-nums";
+            }
+          }
+
           referralCard.classList.remove("hidden");
         }
 
@@ -1351,6 +1387,7 @@
           selectedProFilter = currentProvider.specialty;
           renderProCategoryFilters();
         }
+        lucide.createIcons();
       } else if (currentProvider && !currentProvider.active) {
         headerBtn.textContent = "Perfil Suspenso";
         bannerTitle.textContent = `⚠️ Perfil Aguardando Ativação: ${currentProvider.name}`;
@@ -1411,9 +1448,14 @@
         const waLink = cleanPhone
           ? `https://wa.me/55${cleanPhone}?text=${encodeURIComponent(`Olá ${p.name}, sobre seu cadastro no ResolveAqui!:`)}`
           : "#";
+        const myCode = p.myCoupon || generateCouponFromName(p.name);
+        const referredCount = countReferralsForCoupon(myCode, p.id);
+
         const couponInfo = p.couponUsed
-          ? `<span class="inline-block px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 text-[10px] font-black">Cupom usado: ${escapeHTML(p.couponUsed)}</span>`
+          ? `<span class="inline-block px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 text-[10px] font-black">Usou: ${escapeHTML(p.couponUsed)}</span>`
           : "";
+
+        const referredBadge = `<span class="inline-block px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 text-[10px] font-extrabold">Cupom ${escapeHTML(myCode)}: ${referredCount} ind.</span>`;
 
         return `
           <div class="p-4 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-2.5">
@@ -1426,9 +1468,12 @@
               </span>
             </div>
             <p class="text-xs text-zinc-400">${escapeHTML(p.specialty)} • ${escapeHTML(p.city)}</p>
-            <div class="flex items-center justify-between flex-wrap gap-1">
+            <div class="flex items-center justify-between flex-wrap gap-1.5">
               <p class="text-[11px] text-amber-400 font-bold">WhatsApp: ${escapeHTML(p.phone)}</p>
-              ${couponInfo}
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${couponInfo}
+                ${referredBadge}
+              </div>
             </div>
 
             <div class="grid grid-cols-2 gap-2 pt-1">
