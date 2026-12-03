@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Orçamento Relâmpago | Reparos e Serviços Locais</title>
+  <title>ResolveAqui! | Reparos e Serviços Locais</title>
 
   <meta name="theme-color" content="#000000" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Orçamento Relâmpago" />
+  <meta name="apple-mobile-web-app-title" content="ResolveAqui!" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon-192.png" />
 
@@ -61,8 +61,8 @@
     <div class="w-28 h-28 rounded-3xl bg-amber-500 flex items-center justify-center text-black shadow-2xl amber-glow mb-5">
       <i data-lucide="zap" class="w-16 h-16 stroke-[2.5] fill-black"></i>
     </div>
-    <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-white">
-      Orçamento <span class="text-amber-400">Relâmpago</span>
+    <h1 class="text-4xl sm:text-5xl font-black tracking-tight text-white">
+      Resolve<span class="text-amber-400">Aqui!</span>
     </h1>
     <p class="text-xs font-bold uppercase tracking-[0.2em] text-slate-400 mt-2">
       Reparos residenciais direto no WhatsApp
@@ -86,8 +86,8 @@
             <i data-lucide="zap" class="w-7 h-7 stroke-[2.5] fill-black"></i>
           </div>
           <div class="min-w-0">
-            <h1 class="text-lg sm:text-2xl font-black tracking-tight text-white leading-none truncate">
-              Orçamento <span class="text-amber-400">Relâmpago</span>
+            <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white leading-none truncate">
+              Resolve<span class="text-amber-400">Aqui!</span>
             </h1>
             <div class="flex items-center gap-2 mt-1">
               <button
@@ -301,7 +301,7 @@
 
     <footer class="border-t border-zinc-900 py-4 text-center px-4">
       <p class="text-[11px] text-zinc-500">
-        Orçamento Relâmpago &bull; Conectando moradores e profissionais locais
+        ResolveAqui! &bull; Conectando moradores e profissionais locais
       </p>
     </footer>
   </div>
@@ -398,7 +398,7 @@
                 type="text"
                 id="proPixKeyInput"
                 readonly
-                value="00020126650014BR.GOV.BCB.PIX0122scherer1992@icloud.com0218OrcamentoRelampago520400005303986540529.905802BR5916CRISTIAN SCHERER6009SAO PAULO62070503***6304A1B2"
+                value="00020126650014BR.GOV.BCB.PIX0122scherer1992@icloud.com0218ResolveAquiApp520400005303986540529.905802BR5916CRISTIAN SCHERER6009SAO PAULO62070503***6304A1B2"
                 class="flex-1 bg-black border border-zinc-700 rounded-xl px-3 py-2 text-[10px] font-mono text-zinc-300 outline-none"
               />
               <button
@@ -471,7 +471,7 @@
     <div class="w-full max-w-lg bg-zinc-950 border border-zinc-800 rounded-3xl p-5 sm:p-6 shadow-2xl max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-3 mb-4 border-b border-zinc-800">
         <div>
-          <h3 class="text-base font-black text-white">Painel Admin • Orçamento Relâmpago</h3>
+          <h3 class="text-base font-black text-white">Painel Admin • ResolveAqui!</h3>
           <p class="text-xs text-zinc-400">Profissionais sincronizados com o Google Sheets</p>
         </div>
         <div class="flex items-center gap-1.5">
@@ -503,9 +503,9 @@
     const ADMIN_WHATSAPP = "5551992743197";
     const ADMIN_PIN = "1992";
 
-    const STORAGE_REQUESTS_KEY = "orcamento_relampago_requests_v1";
-    const STORAGE_PROVIDER_KEY = "orcamento_relampago_provider_v1";
-    const STORAGE_ALL_PROVIDERS_KEY = "orcamento_relampago_all_providers_v1";
+    const STORAGE_REQUESTS_KEY = "resolveaqui_requests_v1";
+    const STORAGE_PROVIDER_KEY = "resolveaqui_provider_v1";
+    const STORAGE_ALL_PROVIDERS_KEY = "resolveaqui_all_providers_v1";
 
     const CATEGORIES = [
       { name: "Elétrica", icon: "zap" },
@@ -533,10 +533,7 @@
       renderAllLists();
       setupAdminTrigger();
 
-      // Sincroniza imediatamente com a planilha na nuvem
       syncCloudData(false);
-
-      // Atualiza o mural automaticamente a cada 20 segundos
       setInterval(() => syncCloudData(false), 20000);
 
       requestAnimationFrame(() => {
@@ -556,9 +553,6 @@
       }, 2000);
     });
 
-    // =========================================================================
-    // COMUNICAÇÃO COM GOOGLE APPS SCRIPT
-    // =========================================================================
     async function callCloudAPI(payload) {
       const response = await fetch(APPS_SCRIPT_URL, {
         method: "POST",
@@ -625,17 +619,11 @@
     function loadInitialData() {
       try {
         const savedReqs = localStorage.getItem(STORAGE_REQUESTS_KEY);
-        if (savedReqs) {
-          requestsList = JSON.parse(savedReqs);
-        }
+        if (savedReqs) requestsList = JSON.parse(savedReqs);
         const savedPros = localStorage.getItem(STORAGE_ALL_PROVIDERS_KEY);
-        if (savedPros) {
-          allProvidersList = JSON.parse(savedPros);
-        }
+        if (savedPros) allProvidersList = JSON.parse(savedPros);
         const savedPro = localStorage.getItem(STORAGE_PROVIDER_KEY);
-        if (savedPro) {
-          currentProvider = JSON.parse(savedPro);
-        }
+        if (savedPro) currentProvider = JSON.parse(savedPro);
       } catch (e) {
         requestsList = [];
         allProvidersList = [];
@@ -939,7 +927,7 @@
       const fullPhone = cleanPhone.startsWith("55") ? cleanPhone : `55${cleanPhone}`;
 
       const msg =
-        `Olá, *${req.clientName}*! Vi seu pedido de *${req.category}* no *Orçamento Relâmpago* ⚡\n\n` +
+        `Olá, *${req.clientName}*! Vi seu pedido de *${req.category}* no *ResolveAqui!* ⚡\n\n` +
         `📋 *Serviço:* ${req.description}\n` +
         `👷 *Profissional:* ${currentProvider.name}\n\n` +
         `Posso te passar um orçamento agora mesmo. Qual o melhor horário para conversarmos?`;
@@ -1007,7 +995,7 @@
       updateProviderUI();
 
       const msgAdmin =
-        `Olá! Acabei de ativar meu perfil no *Orçamento Relâmpago* ⚡\n\n` +
+        `Olá! Acabei de ativar meu perfil no *ResolveAqui!* ⚡\n\n` +
         `👷 *Profissional:* ${name}\n` +
         `🛠️ *Área:* ${specialty}\n` +
         `📍 *Região:* ${city}\n` +
@@ -1124,7 +1112,7 @@
       container.innerHTML = allProvidersList.map(p => {
         const cleanPhone = normalizeDigits(p.phone);
         const waLink = cleanPhone
-          ? `https://wa.me/55${cleanPhone}?text=${encodeURIComponent(`Olá ${p.name}, sobre seu cadastro no Orçamento Relâmpago:`)}`
+          ? `https://wa.me/55${cleanPhone}?text=${encodeURIComponent(`Olá ${p.name}, sobre seu cadastro no ResolveAqui!:`)}`
           : "#";
 
         return `
@@ -1190,9 +1178,6 @@
       }
     }
 
-    // =========================================================================
-    // UTILITÁRIOS
-    // =========================================================================
     function normalizeDigits(val) {
       return String(val || "").replace(/\D/g, "");
     }
