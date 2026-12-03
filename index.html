@@ -46,7 +46,6 @@
       animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    /* Esconde barra de rolagem horizontal mantendo scroll */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
@@ -79,22 +78,31 @@
     <main class="w-full max-w-2xl mx-auto px-4 sm:px-6 pt-4 pb-6 flex-1">
 
       <!-- CABEÇALHO -->
-      <header class="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-zinc-800/90">
-        <div id="brandLogoTrigger" class="flex items-center gap-3 cursor-pointer select-none">
+      <header class="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-zinc-800/90">
+        <div id="brandLogoTrigger" class="flex items-center gap-3 cursor-pointer select-none min-w-0">
           <div class="w-12 h-12 rounded-2xl bg-amber-500 text-black flex items-center justify-center shadow-lg amber-glow shrink-0">
             <i data-lucide="zap" class="w-7 h-7 stroke-[2.5] fill-black"></i>
           </div>
-          <div>
-            <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white leading-none">
+          <div class="min-w-0">
+            <h1 class="text-lg sm:text-2xl font-black tracking-tight text-white leading-none truncate">
               Orçamento <span class="text-amber-400">Relâmpago</span>
             </h1>
-            <p class="text-[11px] font-semibold text-zinc-400 mt-1">
-              Sem intermediários • Direto com o profissional
-            </p>
+            <div class="flex items-center gap-2 mt-1">
+              <button
+                type="button"
+                onclick="event.stopPropagation(); syncCloudData(true)"
+                class="inline-flex items-center gap-1.5 text-[11px] font-bold text-zinc-400 hover:text-amber-400 transition-colors"
+                title="Sincronizar com Google Sheets"
+              >
+                <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span id="cloudStatusText">Nuvem ativa</span>
+                <i data-lucide="refresh-cw" id="cloudSyncIcon" class="w-3 h-3"></i>
+              </button>
+            </div>
           </div>
         </div>
 
-        <div id="providerStatusHeader">
+        <div id="providerStatusHeader" class="shrink-0">
           <button
             type="button"
             onclick="openProviderModal()"
@@ -150,16 +158,12 @@
           </div>
 
           <form id="requestForm" onsubmit="handleCreateRequest(event)" class="space-y-4">
-            <!-- Categoria -->
             <div>
               <label class="block text-xs font-bold text-zinc-300 mb-2">1. Qual o tipo de serviço? *</label>
-              <div id="categoryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <!-- Preenchido via JS -->
-              </div>
+              <div id="categoryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
               <input type="hidden" id="reqCategory" value="Elétrica" />
             </div>
 
-            <!-- Urgência -->
             <div>
               <label class="block text-xs font-bold text-zinc-300 mb-2">2. Qual a urgência? *</label>
               <div class="grid grid-cols-3 gap-2">
@@ -176,7 +180,6 @@
               <input type="hidden" id="reqUrgency" value="Urgente (Hoje)" />
             </div>
 
-            <!-- Descrição -->
             <div>
               <label for="reqDescription" class="block text-xs font-bold text-zinc-300 mb-1.5">3. Explique o problema com detalhes *</label>
               <textarea
@@ -188,7 +191,6 @@
               ></textarea>
             </div>
 
-            <!-- Bairro / Cidade -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label for="reqLocation" class="block text-xs font-bold text-zinc-300 mb-1.5">4. Bairro e Cidade *</label>
@@ -215,7 +217,6 @@
               </div>
             </div>
 
-            <!-- Nome do Morador -->
             <div>
               <label for="reqClientName" class="block text-xs font-bold text-zinc-300 mb-1.5">Seu Nome *</label>
               <input
@@ -229,6 +230,7 @@
 
             <button
               type="submit"
+              id="publishReqBtn"
               class="w-full py-4 rounded-2xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-black font-black text-sm amber-glow transition-all flex items-center justify-center gap-2"
             >
               <i data-lucide="send" class="w-4 h-4 stroke-[2.5]"></i>
@@ -255,7 +257,6 @@
            VISÃO 2: MURAL DO PROFISSIONAL (CAPTAR CLIENTES)
            ================================================================= -->
       <section id="proView" class="hidden space-y-4">
-        <!-- Banner Status Profissional -->
         <div id="proAccountBanner" class="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 flex items-center justify-between gap-3">
           <div class="min-w-0">
             <p id="proBannerTitle" class="text-xs font-black text-white truncate">
@@ -274,7 +275,6 @@
           </button>
         </div>
 
-        <!-- Filtros do Mural -->
         <div class="space-y-2.5">
           <div class="relative">
             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500">
@@ -289,18 +289,14 @@
             />
           </div>
 
-          <div id="proCategoryFilterBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-            <!-- Preenchido via JS -->
-          </div>
+          <div id="proCategoryFilterBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
         </div>
 
-        <!-- Lista de Pedidos Abertos -->
         <div id="proRequestsBoard" class="space-y-3"></div>
       </section>
 
     </main>
 
-    <!-- RODAPÉ -->
     <footer class="border-t border-zinc-900 py-4 text-center px-4">
       <p class="text-[11px] text-zinc-500">
         Orçamento Relâmpago &bull; Conectando moradores e profissionais locais
@@ -329,7 +325,6 @@
         </button>
       </div>
 
-      <!-- Passo 1: Cadastro do Prestador -->
       <form id="providerRegisterForm" onsubmit="handleSaveProvider(event)" class="space-y-3.5">
         <div>
           <label class="block text-xs font-bold text-zinc-300 mb-1">Seu Nome ou Empresa *</label>
@@ -386,7 +381,6 @@
           />
         </div>
 
-        <!-- Box Pix Assinatura -->
         <div class="p-4 rounded-2xl bg-zinc-900 border border-amber-500/40 space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-black text-amber-400">Plano Profissional (30 dias)</span>
@@ -418,6 +412,7 @@
 
         <button
           type="submit"
+          id="saveProBtn"
           class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-black font-black text-xs amber-glow transition-all flex items-center justify-center gap-2"
         >
           <i data-lucide="check-circle-2" class="w-4 h-4"></i>
@@ -437,18 +432,54 @@
 
 
   <!-- =====================================================================
-       MODAL: PAINEL ADMIN (3 CLIQUES NA LOGO)
+       MODAL: PIN DO PAINEL ADMIN
+       ===================================================================== -->
+  <div id="adminPinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+    <div class="w-full max-w-xs bg-zinc-950 border border-zinc-800 rounded-3xl p-6 text-center shadow-2xl">
+      <div class="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="lock" class="w-6 h-6"></i>
+      </div>
+      <h3 class="text-base font-black text-white mb-1">Acesso Administrativo</h3>
+      <p class="text-xs text-zinc-400 mb-4">Digite a senha mestra</p>
+      <input
+        type="password"
+        id="adminPinInput"
+        maxlength="6"
+        inputmode="numeric"
+        placeholder="••••"
+        onkeypress="if(event.key==='Enter') verifyAdminPin()"
+        class="w-full bg-zinc-900 border border-zinc-700 focus:border-amber-500 rounded-2xl px-4 py-3 text-center text-xl font-black tracking-[0.35em] text-white outline-none mb-4 tabular-nums"
+      />
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="document.getElementById('adminPinModal').classList.add('hidden')" class="py-3 rounded-xl bg-zinc-900 text-xs font-bold text-zinc-300">
+          Cancelar
+        </button>
+        <button type="button" onclick="verifyAdminPin()" class="py-3 rounded-xl bg-amber-500 text-xs font-black text-black">
+          Entrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =====================================================================
+       MODAL: PAINEL ADMIN COMPLETO (GERENCIAR PROFISSIONAIS NA PLANILHA)
        ===================================================================== -->
   <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
     <div class="w-full max-w-lg bg-zinc-950 border border-zinc-800 rounded-3xl p-5 sm:p-6 shadow-2xl max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-3 mb-4 border-b border-zinc-800">
         <div>
           <h3 class="text-base font-black text-white">Painel Admin • Orçamento Relâmpago</h3>
-          <p class="text-xs text-zinc-400">Profissionais cadastrados e pedidos ativos</p>
+          <p class="text-xs text-zinc-400">Profissionais sincronizados com o Google Sheets</p>
         </div>
-        <button type="button" onclick="document.getElementById('adminModal').classList.add('hidden')" class="p-2 rounded-xl bg-zinc-900 text-zinc-400 hover:text-white">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="syncCloudData(true).then(renderAdminProvidersList)" class="p-2 rounded-xl bg-zinc-900 text-amber-400 hover:bg-zinc-800" title="Atualizar">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          </button>
+          <button type="button" onclick="document.getElementById('adminModal').classList.add('hidden')" class="p-2 rounded-xl bg-zinc-900 text-zinc-400 hover:text-white">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
       </div>
       <div id="adminProvidersContainer" class="space-y-2.5"></div>
     </div>
@@ -463,10 +494,13 @@
 
 
   <!-- =====================================================================
-       LÓGICA DO APLICATIVO
+       LÓGICA DO APLICATIVO + SINCRONIZAÇÃO GOOGLE APPS SCRIPT
        ===================================================================== -->
   <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw7YYqZLBvA978gKscHgja0La8E7LxRcfI3PG1tSAo-m7odH3AZ7ASVyMrhiaZp8GYY/exec";
     const ADMIN_WHATSAPP = "5551992743197";
+    const ADMIN_PIN = "1992";
+
     const STORAGE_REQUESTS_KEY = "orcamento_relampago_requests_v1";
     const STORAGE_PROVIDER_KEY = "orcamento_relampago_provider_v1";
     const STORAGE_ALL_PROVIDERS_KEY = "orcamento_relampago_all_providers_v1";
@@ -483,6 +517,7 @@
     ];
 
     let requestsList = [];
+    let allProvidersList = [];
     let currentProvider = null;
     let selectedProFilter = "Todas";
     let logoClicks = 0;
@@ -495,6 +530,12 @@
       updateProviderUI();
       renderAllLists();
       setupAdminTrigger();
+
+      // Sincroniza imediatamente com a planilha na nuvem
+      syncCloudData(false);
+
+      // Atualiza o mural automaticamente a cada 20 segundos
+      setInterval(() => syncCloudData(false), 20000);
 
       requestAnimationFrame(() => {
         const bar = document.getElementById("splashProgress");
@@ -513,55 +554,89 @@
       }, 2000);
     });
 
+    // =========================================================================
+    // COMUNICAÇÃO COM GOOGLE APPS SCRIPT
+    // =========================================================================
+    async function callCloudAPI(payload) {
+      const response = await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      if (!response.ok) throw new Error("Falha HTTP");
+      return await response.json();
+    }
+
+    function setCloudStatus(state, label) {
+      const dot = document.getElementById("cloudStatusDot");
+      const text = document.getElementById("cloudStatusText");
+      const icon = document.getElementById("cloudSyncIcon");
+      if (!dot || !text) return;
+
+      text.textContent = label;
+      icon?.classList.remove("animate-spin");
+
+      if (state === "ok") {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+      } else if (state === "syncing") {
+        dot.className = "w-2 h-2 rounded-full bg-amber-400";
+        icon?.classList.add("animate-spin");
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-zinc-500";
+      }
+    }
+
+    async function syncCloudData(manual = false) {
+      setCloudStatus("syncing", "Sincronizando...");
+      try {
+        const data = await callCloudAPI({ action: "syncAll" });
+        if (data && data.ok) {
+          if (Array.isArray(data.requests)) {
+            requestsList = data.requests;
+            saveRequests();
+            renderAllLists();
+          }
+          if (Array.isArray(data.providers)) {
+            allProvidersList = data.providers;
+            localStorage.setItem(STORAGE_ALL_PROVIDERS_KEY, JSON.stringify(allProvidersList));
+
+            if (currentProvider) {
+              const updatedMe = allProvidersList.find(
+                p => p.id === currentProvider.id || normalizeDigits(p.phone) === normalizeDigits(currentProvider.phone)
+              );
+              if (updatedMe) {
+                currentProvider.active = updatedMe.active;
+                localStorage.setItem(STORAGE_PROVIDER_KEY, JSON.stringify(currentProvider));
+                updateProviderUI();
+              }
+            }
+          }
+          setCloudStatus("ok", "Nuvem conectada");
+          if (manual) showToast("Sincronizado com o Google Sheets!");
+        }
+      } catch (e) {
+        setCloudStatus("offline", "Modo local");
+        if (manual) showToast("Sem conexão no momento. Usando cache local.");
+      }
+    }
+
     function loadInitialData() {
       try {
         const savedReqs = localStorage.getItem(STORAGE_REQUESTS_KEY);
         if (savedReqs) {
           requestsList = JSON.parse(savedReqs);
-        } else {
-          // Exemplos iniciais para demonstração imediata
-          requestsList = [
-            {
-              id: "req_demo_1",
-              category: "Elétrica",
-              urgency: "Urgente (Hoje)",
-              description: "Chuveiro elétrico parou de esquentar e o disjuntor está desarmando. Preciso de eletricista hoje.",
-              location: "Centro, São Leopoldo",
-              whatsapp: "51999990001",
-              clientName: "Fernanda Alves",
-              status: "open",
-              createdAt: Date.now() - 1800000
-            },
-            {
-              id: "req_demo_2",
-              category: "Hidráulica",
-              urgency: "Esta Semana",
-              description: "Vazamento no sifão da pia da cozinha e troca de torneira gourmet.",
-              location: "Bairro Pinheiros, São Leopoldo",
-              whatsapp: "51999990002",
-              clientName: "Ricardo Mendes",
-              status: "open",
-              createdAt: Date.now() - 5400000
-            },
-            {
-              id: "req_demo_3",
-              category: "Ar-Condicionado",
-              urgency: "Urgente (Hoje)",
-              description: "Limpeza completa e carga de gás em Split 12.000 BTUs.",
-              location: "Scharlau, São Leopoldo",
-              whatsapp: "51999990003",
-              clientName: "Juliana Souza",
-              status: "open",
-              createdAt: Date.now() - 9200000
-            }
-          ];
-          saveRequests();
         }
-
+        const savedPros = localStorage.getItem(STORAGE_ALL_PROVIDERS_KEY);
+        if (savedPros) {
+          allProvidersList = JSON.parse(savedPros);
+        }
         const savedPro = localStorage.getItem(STORAGE_PROVIDER_KEY);
-        if (savedPro) currentProvider = JSON.parse(savedPro);
+        if (savedPro) {
+          currentProvider = JSON.parse(savedPro);
+        }
       } catch (e) {
         requestsList = [];
+        allProvidersList = [];
       }
     }
 
@@ -630,7 +705,7 @@
       });
     }
 
-    function handleCreateRequest(event) {
+    async function handleCreateRequest(event) {
       event.preventDefault();
       const category = document.getElementById("reqCategory").value;
       const urgency = document.getElementById("reqUrgency").value;
@@ -638,6 +713,7 @@
       const location = document.getElementById("reqLocation").value.trim();
       const whatsapp = document.getElementById("reqWhatsapp").value.replace(/\D/g, "");
       const clientName = document.getElementById("reqClientName").value.trim();
+      const btn = document.getElementById("publishReqBtn");
 
       if (whatsapp.length < 10) {
         showToast("Informe um WhatsApp válido com DDD.");
@@ -656,20 +732,51 @@
         createdAt: Date.now()
       };
 
+      const origHTML = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Publicando na nuvem...</span>`;
+      lucide.createIcons();
+
       requestsList.unshift(newReq);
       saveRequests();
       document.getElementById("requestForm").reset();
       selectCategory("Elétrica");
       selectUrgency("Urgente (Hoje)");
       renderAllLists();
-      showToast("Pedido publicado no mural dos profissionais!");
+
+      try {
+        const res = await callCloudAPI({ action: "createRequest", request: newReq });
+        if (res && res.ok && Array.isArray(res.requests)) {
+          requestsList = res.requests;
+          saveRequests();
+          renderAllLists();
+        }
+        setCloudStatus("ok", "Nuvem conectada");
+        showToast("Pedido publicado ao vivo no mural!");
+      } catch (e) {
+        setCloudStatus("offline", "Salvo local");
+        showToast("Pedido salvo! Será enviado à nuvem assim que conectar.");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHTML;
+        lucide.createIcons();
+      }
     }
 
-    function markRequestAsDone(id) {
+    async function markRequestAsDone(id) {
       requestsList = requestsList.map(r => r.id === id ? { ...r, status: "done" } : r);
       saveRequests();
       renderAllLists();
       showToast("Pedido marcado como concluído!");
+
+      try {
+        const res = await callCloudAPI({ action: "updateRequestStatus", id, status: "done" });
+        if (res && res.ok && Array.isArray(res.requests)) {
+          requestsList = res.requests;
+          saveRequests();
+          renderAllLists();
+        }
+      } catch (e) {}
     }
 
     function renderAllLists() {
@@ -682,7 +789,7 @@
     function renderClientRequests() {
       const container = document.getElementById("clientRequestsList");
       if (requestsList.length === 0) {
-        container.innerHTML = `<div class="p-6 text-center rounded-2xl bg-zinc-950 border border-zinc-800 text-xs text-zinc-500">Nenhum pedido publicado ainda.</div>`;
+        container.innerHTML = `<div class="p-6 text-center rounded-2xl bg-zinc-950 border border-zinc-800 text-xs text-zinc-500">Nenhum pedido publicado ainda. Seja o primeiro a solicitar acima!</div>`;
         return;
       }
 
@@ -871,15 +978,16 @@
       });
     }
 
-    function handleSaveProvider(event) {
+    async function handleSaveProvider(event) {
       event.preventDefault();
       const name = document.getElementById("proNameInput").value.trim();
       const specialty = document.getElementById("proSpecialtyInput").value;
       const phone = document.getElementById("proPhoneInput").value.trim();
       const city = document.getElementById("proCityInput").value.trim();
+      const btn = document.getElementById("saveProBtn");
 
       currentProvider = {
-        id: "pro_" + Date.now(),
+        id: currentProvider?.id || ("pro_" + Date.now()),
         name,
         specialty,
         phone,
@@ -888,11 +996,13 @@
         activatedAt: Date.now()
       };
 
-      saveProviderToList(currentProvider);
+      const origHTML = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Salvando na nuvem...</span>`;
+      lucide.createIcons();
+
       localStorage.setItem(STORAGE_PROVIDER_KEY, JSON.stringify(currentProvider));
       updateProviderUI();
-      closeProviderModal();
-      switchMainView("pro");
 
       const msgAdmin =
         `Olá! Acabei de ativar meu perfil no *Orçamento Relâmpago* ⚡\n\n` +
@@ -903,7 +1013,20 @@
         `_(Segue comprovante abaixo)_`;
 
       window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(msgAdmin)}`, "_blank");
-      showToast("Perfil profissional ativado!");
+
+      try {
+        const res = await callCloudAPI({ action: "saveProvider", provider: currentProvider });
+        if (res && res.ok && Array.isArray(res.providers)) {
+          allProvidersList = res.providers;
+          localStorage.setItem(STORAGE_ALL_PROVIDERS_KEY, JSON.stringify(allProvidersList));
+        }
+      } catch (e) {}
+
+      btn.disabled = false;
+      btn.innerHTML = origHTML;
+      closeProviderModal();
+      switchMainView("pro");
+      showToast("Perfil profissional salvo e ativado!");
     }
 
     function activateDemoProvider() {
@@ -922,20 +1045,11 @@
         demo: true
       };
 
-      saveProviderToList(currentProvider);
       localStorage.setItem(STORAGE_PROVIDER_KEY, JSON.stringify(currentProvider));
       updateProviderUI();
       closeProviderModal();
       switchMainView("pro");
       showToast("Modo demonstração ativado! Teste o envio no WhatsApp.");
-    }
-
-    function saveProviderToList(proObj) {
-      try {
-        const list = JSON.parse(localStorage.getItem(STORAGE_ALL_PROVIDERS_KEY) || "[]");
-        list.unshift(proObj);
-        localStorage.setItem(STORAGE_ALL_PROVIDERS_KEY, JSON.stringify(list));
-      } catch (e) {}
     }
 
     function updateProviderUI() {
@@ -951,11 +1065,15 @@
           selectedProFilter = currentProvider.specialty;
           renderProCategoryFilters();
         }
+      } else if (currentProvider && !currentProvider.active) {
+        headerBtn.textContent = "Perfil Suspenso";
+        bannerTitle.textContent = `⚠️ Perfil Aguardando Ativação: ${currentProvider.name}`;
+        bannerSub.textContent = "Envie o comprovante Pix para liberar o contato com os clientes.";
       }
     }
 
     // =========================================================================
-    // ADMIN OCULTO (3 CLIQUES NA LOGO)
+    // PAINEL ADMIN (3 CLIQUES NA LOGO + PIN 1992)
     // =========================================================================
     function setupAdminTrigger() {
       const el = document.getElementById("brandLogoTrigger");
@@ -964,42 +1082,119 @@
         logoClicks++;
         if (logoClicks >= 3) {
           logoClicks = 0;
-          openAdminModal();
+          const modal = document.getElementById("adminPinModal");
+          const input = document.getElementById("adminPinInput");
+          input.value = "";
+          modal.classList.remove("hidden");
+          modal.classList.add("flex");
+          setTimeout(() => input.focus(), 100);
         }
         setTimeout(() => { logoClicks = 0; }, 1500);
       });
     }
 
-    function openAdminModal() {
-      const container = document.getElementById("adminProvidersContainer");
-      const list = JSON.parse(localStorage.getItem(STORAGE_ALL_PROVIDERS_KEY) || "[]");
-
-      if (list.length === 0) {
-        container.innerHTML = `<p class="text-xs text-zinc-400 text-center py-6">Nenhum profissional cadastrado neste navegador ainda.</p>`;
+    function verifyAdminPin() {
+      const pin = document.getElementById("adminPinInput").value.trim();
+      if (pin === ADMIN_PIN) {
+        document.getElementById("adminPinModal").classList.add("hidden");
+        openAdminModal();
       } else {
-        container.innerHTML = list.map(p => `
-          <div class="p-3.5 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-between gap-3">
-            <div>
-              <p class="text-sm font-black text-white">${escapeHTML(p.name)}</p>
-              <p class="text-xs text-zinc-400">${escapeHTML(p.specialty)} • ${escapeHTML(p.city)}</p>
-              <p class="text-[11px] text-amber-400 font-bold mt-0.5">${escapeHTML(p.phone)}</p>
-            </div>
-            <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-black">
-              ATIVO
-            </span>
-          </div>
-        `).join("");
+        showToast("Senha mestra incorreta!");
       }
+    }
 
+    async function openAdminModal() {
       const modal = document.getElementById("adminModal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
+      renderAdminProvidersList();
+      await syncCloudData(false);
+      renderAdminProvidersList();
+    }
+
+    function renderAdminProvidersList() {
+      const container = document.getElementById("adminProvidersContainer");
+      if (!allProvidersList || allProvidersList.length === 0) {
+        container.innerHTML = `<p class="text-xs text-zinc-400 text-center py-6">Nenhum profissional cadastrado na planilha ainda.</p>`;
+        return;
+      }
+
+      container.innerHTML = allProvidersList.map(p => {
+        const cleanPhone = normalizeDigits(p.phone);
+        const waLink = cleanPhone
+          ? `https://wa.me/55${cleanPhone}?text=${encodeURIComponent(`Olá ${p.name}, sobre seu cadastro no Orçamento Relâmpago:`)}`
+          : "#";
+
+        return `
+          <div class="p-4 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-sm font-black text-white">${escapeHTML(p.name)}</p>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black ${
+                p.active ? "bg-emerald-500/20 text-emerald-400" : "bg-red-500/20 text-red-400"
+              }">
+                ${p.active ? "ATIVO" : "BLOQUEADO"}
+              </span>
+            </div>
+            <p class="text-xs text-zinc-400">${escapeHTML(p.specialty)} • ${escapeHTML(p.city)}</p>
+            <p class="text-[11px] text-amber-400 font-bold">WhatsApp: ${escapeHTML(p.phone)}</p>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button
+                type="button"
+                onclick="adminToggleProvider('${escapeHTML(p.id)}', ${!p.active})"
+                class="py-2 rounded-xl text-xs font-extrabold transition-colors ${
+                  p.active
+                    ? "bg-red-500/20 text-red-300 hover:bg-red-500/30"
+                    : "bg-emerald-500 text-black hover:bg-emerald-400"
+                }"
+              >
+                ${p.active ? "Bloquear Acesso" : "Ativar Acesso"}
+              </button>
+              <a
+                href="${waLink}"
+                target="_blank"
+                class="py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-extrabold text-white text-center"
+              >
+                Chamar WhatsApp
+              </a>
+            </div>
+          </div>
+        `;
+      }).join("");
+
       lucide.createIcons();
+    }
+
+    async function adminToggleProvider(id, nextActive) {
+      allProvidersList = allProvidersList.map(p => p.id === id ? { ...p, active: nextActive } : p);
+      localStorage.setItem(STORAGE_ALL_PROVIDERS_KEY, JSON.stringify(allProvidersList));
+      renderAdminProvidersList();
+
+      try {
+        const res = await callCloudAPI({
+          action: "adminToggleProvider",
+          pin: ADMIN_PIN,
+          id,
+          active: nextActive
+        });
+        if (res && res.ok && Array.isArray(res.providers)) {
+          allProvidersList = res.providers;
+          localStorage.setItem(STORAGE_ALL_PROVIDERS_KEY, JSON.stringify(allProvidersList));
+          renderAdminProvidersList();
+        }
+        showToast(nextActive ? "Profissional ativado na nuvem!" : "Profissional bloqueado!");
+      } catch (e) {
+        showToast("Erro ao atualizar na nuvem.");
+      }
     }
 
     // =========================================================================
     // UTILITÁRIOS
     // =========================================================================
+    function normalizeDigits(val) {
+      return String(val || "").replace(/\D/g, "");
+    }
+
     function formatPhoneInput(input) {
       let v = input.value.replace(/\D/g, "").slice(0, 11);
       if (v.length > 6) v = `(${v.slice(0, 2)}) ${v.slice(2, 7)}-${v.slice(7)}`;
