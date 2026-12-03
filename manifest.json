@@ -1,6 +1,6 @@
 {
-  "name": "Orçamento Relâmpago | Reparos Locais",
-  "short_name": "Orçamento Relâmpago",
+  "name": "ResolveAqui! | Reparos Locais",
+  "short_name": "ResolveAqui!",
   "description": "Peça orçamentos de reparos residenciais grátis ou capte clientes direto no WhatsApp.",
   "start_url": "./index.html",
   "scope": "./",
@@ -12,13 +12,13 @@
   "categories": ["utilities", "business", "lifestyle"],
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "./icon-192.png?v=2",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "icon-512.png",
+      "src": "./icon-512.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
