@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Orçamento Relâmpago | Reparos e Serviços Locais</title>
+
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Orçamento Relâmpago" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    html, body {
+      background-color: #000000;
+      color: #F8FAFC;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .amber-glow {
+      box-shadow: 0 10px 28px -6px rgba(245, 158, 11, 0.45);
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Esconde barra de rolagem horizontal mantendo scroll */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-black text-slate-100 min-h-screen flex flex-col justify-between antialiased">
+
+  <!-- =====================================================================
+       SPLASH SCREEN (2 SEGUNDOS)
+       ===================================================================== -->
+  <div id="splashScreen" class="fixed inset-0 z-50 bg-black flex flex-col items-center justify-center px-5 text-center transition-opacity duration-300">
+    <div class="w-28 h-28 rounded-3xl bg-amber-500 flex items-center justify-center text-black shadow-2xl amber-glow mb-5">
+      <i data-lucide="zap" class="w-16 h-16 stroke-[2.5] fill-black"></i>
+    </div>
+    <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-white">
+      Orçamento <span class="text-amber-400">Relâmpago</span>
+    </h1>
+    <p class="text-xs font-bold uppercase tracking-[0.2em] text-slate-400 mt-2">
+      Reparos residenciais direto no WhatsApp
+    </p>
+    <div class="w-48 h-1.5 bg-zinc-900 rounded-full overflow-hidden mt-8 border border-zinc-800">
+      <div id="splashProgress" class="h-full bg-amber-500 transition-all duration-[2000ms] ease-linear w-0"></div>
+    </div>
+  </div>
+
+
+  <!-- =====================================================================
+       TELA PRINCIPAL
+       ===================================================================== -->
+  <div id="mainApp" class="hidden flex-col min-h-screen pb-24">
+    <main class="w-full max-w-2xl mx-auto px-4 sm:px-6 pt-4 pb-6 flex-1">
+
+      <!-- CABEÇALHO -->
+      <header class="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-zinc-800/90">
+        <div id="brandLogoTrigger" class="flex items-center gap-3 cursor-pointer select-none">
+          <div class="w-12 h-12 rounded-2xl bg-amber-500 text-black flex items-center justify-center shadow-lg amber-glow shrink-0">
+            <i data-lucide="zap" class="w-7 h-7 stroke-[2.5] fill-black"></i>
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white leading-none">
+              Orçamento <span class="text-amber-400">Relâmpago</span>
+            </h1>
+            <p class="text-[11px] font-semibold text-zinc-400 mt-1">
+              Sem intermediários • Direto com o profissional
+            </p>
+          </div>
+        </div>
+
+        <div id="providerStatusHeader">
+          <button
+            type="button"
+            onclick="openProviderModal()"
+            class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-extrabold text-amber-400 flex items-center gap-1.5 transition-colors"
+          >
+            <i data-lucide="hard-hat" class="w-4 h-4"></i>
+            <span id="providerHeaderBtnText">Sou Profissional</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- SELETOR DE MODO (MORADOR vs MURAL DO PROFISSIONAL) -->
+      <div class="grid grid-cols-2 gap-2 bg-zinc-900 p-1.5 rounded-2xl border border-zinc-800 mb-5">
+        <button
+          type="button"
+          id="tabClientBtn"
+          onclick="switchMainView('client')"
+          class="py-3 rounded-xl text-xs font-black transition-all bg-amber-500 text-black shadow-md flex items-center justify-center gap-2"
+        >
+          <i data-lucide="home" class="w-4 h-4"></i>
+          <span>Pedir Orçamento</span>
+        </button>
+
+        <button
+          type="button"
+          id="tabProBtn"
+          onclick="switchMainView('pro')"
+          class="py-3 rounded-xl text-xs font-bold transition-all text-zinc-400 hover:text-white flex items-center justify-center gap-2"
+        >
+          <i data-lucide="wrench" class="w-4 h-4"></i>
+          <span>Mural de Serviços (<span id="openRequestsCount">0</span>)</span>
+        </button>
+      </div>
+
+
+      <!-- =================================================================
+           VISÃO 1: ÁREA DO MORADOR (PEDIR ORÇAMENTO GRÁTIS)
+           ================================================================= -->
+      <section id="clientView" class="space-y-6">
+        <div class="rounded-3xl bg-zinc-950 border border-zinc-800 p-5 sm:p-6 shadow-2xl">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-black uppercase tracking-wider mb-2">
+                100% Gratuito para Moradores
+              </span>
+              <h2 class="text-lg sm:text-xl font-black text-white">
+                O que você precisa resolver hoje?
+              </h2>
+              <p class="text-xs text-zinc-400 mt-0.5">
+                Descreva o serviço e receba propostas direto no seu WhatsApp.
+              </p>
+            </div>
+          </div>
+
+          <form id="requestForm" onsubmit="handleCreateRequest(event)" class="space-y-4">
+            <!-- Categoria -->
+            <div>
+              <label class="block text-xs font-bold text-zinc-300 mb-2">1. Qual o tipo de serviço? *</label>
+              <div id="categoryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <!-- Preenchido via JS -->
+              </div>
+              <input type="hidden" id="reqCategory" value="Elétrica" />
+            </div>
+
+            <!-- Urgência -->
+            <div>
+              <label class="block text-xs font-bold text-zinc-300 mb-2">2. Qual a urgência? *</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="selectUrgency('Urgente (Hoje)')" data-urg="Urgente (Hoje)" class="urg-btn py-2.5 px-2 rounded-xl bg-red-500/20 border-2 border-red-500 text-red-300 text-xs font-extrabold transition-all">
+                  🔥 Hoje
+                </button>
+                <button type="button" onclick="selectUrgency('Esta Semana')" data-urg="Esta Semana" class="urg-btn py-2.5 px-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 text-xs font-bold transition-all">
+                  📅 Esta Semana
+                </button>
+                <button type="button" onclick="selectUrgency('Só Orçamento')" data-urg="Só Orçamento" class="urg-btn py-2.5 px-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 text-xs font-bold transition-all">
+                  💡 Sem Pressa
+                </button>
+              </div>
+              <input type="hidden" id="reqUrgency" value="Urgente (Hoje)" />
+            </div>
+
+            <!-- Descrição -->
+            <div>
+              <label for="reqDescription" class="block text-xs font-bold text-zinc-300 mb-1.5">3. Explique o problema com detalhes *</label>
+              <textarea
+                id="reqDescription"
+                rows="3"
+                required
+                placeholder="Ex: Chuveiro queimou e o disjuntor está desarmando quando liga no quente. Preciso de troca hoje."
+                class="w-full bg-zinc-900 border border-zinc-700 focus:border-amber-500 rounded-2xl p-3.5 text-sm text-white placeholder-zinc-500 outline-none resize-none"
+              ></textarea>
+            </div>
+
+            <!-- Bairro / Cidade -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="reqLocation" class="block text-xs font-bold text-zinc-300 mb-1.5">4. Bairro e Cidade *</label>
+                <input
+                  type="text"
+                  id="reqLocation"
+                  required
+                  placeholder="Ex: Centro, São Leopoldo"
+                  class="w-full bg-zinc-900 border border-zinc-700 focus:border-amber-500 rounded-2xl px-4 py-3 text-sm font-semibold text-white placeholder-zinc-500 outline-none"
+                />
+              </div>
+
+              <div>
+                <label for="reqWhatsapp" class="block text-xs font-bold text-zinc-300 mb-1.5">5. Seu WhatsApp com DDD *</label>
+                <input
+                  type="tel"
+                  id="reqWhatsapp"
+                  inputmode="numeric"
+                  required
+                  oninput="formatPhoneInput(this)"
+                  placeholder="(51) 99999-9999"
+                  class="w-full bg-zinc-900 border border-zinc-700 focus:border-amber-500 rounded-2xl px-4 py-3 text-sm font-bold text-white placeholder-zinc-500 outline-none tabular-nums"
+                />
+              </div>
+            </div>
+
+            <!-- Nome do Morador -->
+            <div>
+              <label for="reqClientName" class="block text-xs font-bold text-zinc-300 mb-1.5">Seu Nome *</label>
+              <input
+                type="text"
+                id="reqClientName"
+                required
+                placeholder="Ex: Mariana Costa"
+                class="w-full bg-zinc-900 border border-zinc-700 focus:border-amber-500 rounded-2xl px-4 py-3 text-sm font-semibold text-white placeholder-zinc-500 outline-none"
+              />
+            </div>
+
+            <button
+              type="submit"
+              class="w-full py-4 rounded-2xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-black font-black text-sm amber-glow transition-all flex items-center justify-center gap-2"
+            >
+              <i data-lucide="send" class="w-4 h-4 stroke-[2.5]"></i>
+              <span>Publicar Pedido de Orçamento Grátis</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- MEUS PEDIDOS PUBLICADOS -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-black text-white flex items-center gap-2">
+              <i data-lucide="clipboard-list" class="w-4 h-4 text-amber-400"></i>
+              Pedidos Recentes na Região
+            </h3>
+            <span class="text-[11px] text-zinc-400">Marque como concluído quando fechar</span>
+          </div>
+          <div id="clientRequestsList" class="space-y-3"></div>
+        </div>
+      </section>
+
+
+      <!-- =================================================================
+           VISÃO 2: MURAL DO PROFISSIONAL (CAPTAR CLIENTES)
+           ================================================================= -->
+      <section id="proView" class="hidden space-y-4">
+        <!-- Banner Status Profissional -->
+        <div id="proAccountBanner" class="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p id="proBannerTitle" class="text-xs font-black text-white truncate">
+              Modo Visitante (Visualize os pedidos abertos)
+            </p>
+            <p id="proBannerSub" class="text-[11px] text-zinc-400 truncate mt-0.5">
+              Ative seu perfil profissional para enviar orçamentos ilimitados no WhatsApp.
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="openProviderModal()"
+            class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-black shrink-0 transition-colors"
+          >
+            Ativar Perfil
+          </button>
+        </div>
+
+        <!-- Filtros do Mural -->
+        <div class="space-y-2.5">
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500">
+              <i data-lucide="search" class="w-4 h-4"></i>
+            </span>
+            <input
+              type="text"
+              id="proSearchInput"
+              oninput="renderProBoard()"
+              placeholder="Filtrar por bairro, cidade ou problema..."
+              class="w-full bg-zinc-900 border border-zinc-800 focus:border-amber-500 rounded-2xl pl-10 pr-4 py-3 text-xs font-semibold text-white placeholder-zinc-500 outline-none"
+            />
+          </div>
+
+          <div id="proCategoryFilterBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            <!-- Preenchido via JS -->
+          </div>
+        </div>
+
+        <!-- Lista de Pedidos Abertos -->
+        <div id="proRequestsBoard" class="space-y-3"></div>
+      </section>
+
+    </main>
+
+    <!-- RODAPÉ -->
+    <footer class="border-t border-zinc-900 py-4 text-center px-4">
+      <p class="text-[11px] text-zinc-500">
+        Orçamento Relâmpago &bull; Conectando moradores e profissionais locais
+      </p>
+    </footer>
+  </div>
+
+
+  <!-- =====================================================================
+       MODAL: CADASTRO E ATIVAÇÃO PIX DO PROFISSIONAL
+       ===================================================================== -->
+  <div id="providerModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-zinc-950 border-t sm:border border-zinc-800 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 animate-slide-up shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
+            <i data-lucide="hard-hat" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-black text-white">Portal do Profissional</h3>
+            <p class="text-xs text-zinc-400">Receba clientes sem pagar comissão por serviço</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeProviderModal()" class="w-9 h-9 rounded-xl bg-zinc-900 text-zinc-400 hover:text-white flex items-center justify-center">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Passo 1: Cadastro do Prestador -->
+      <form id="providerRegisterForm" onsubmit="handleSaveProvider(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-zinc-300 mb-1">Seu Nome ou Empresa *</label>
+          <input
+            type="text"
+            id="proNameInput"
+            required
+            placeholder="Ex: Carlos Elétrica & Reparos"
+            class="w-full bg-zinc-900 border border-zinc-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white outline-none"
+          />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-zinc-300 mb-1">Especialidade *</label>
+            <select
+              id="proSpecialtyInput"
+              class="w-full bg-zinc-900 border border-zinc-700 focus:border-amber-500 rounded-xl px-3 py-2.5 text-xs font-bold text-white outline-none"
+            >
+              <option value="Todas">Todas as áreas</option>
+              <option value="Elétrica">Elétrica</option>
+              <option value="Hidráulica">Hidráulica</option>
+              <option value="Ar-Condicionado">Ar-Condicionado</option>
+              <option value="Montagem de Móveis">Montagem de Móveis</option>
+              <option value="Pintura">Pintura</option>
+              <option value="Pedreiro / Reformas">Pedreiro / Reformas</option>
+              <option value="Chaveiro">Chaveiro</option>
+              <option value="Eletrodomésticos">Eletrodomésticos</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-zinc-300 mb-1">WhatsApp com DDD *</label>
+            <input
+              type="tel"
+              id="proPhoneInput"
+              inputmode="numeric"
+              required
+              oninput="formatPhoneInput(this)"
+              placeholder="(51) 99999-9999"
+              class="w-full bg-zinc-900 border border-zinc-700 focus:border-amber-500 rounded-xl px-3 py-2.5 text-xs font-bold text-white outline-none tabular-nums"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-zinc-300 mb-1">Cidade / Região de Atendimento *</label>
+          <input
+            type="text"
+            id="proCityInput"
+            required
+            placeholder="Ex: São Leopoldo e Novo Hamburgo"
+            class="w-full bg-zinc-900 border border-zinc-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white outline-none"
+          />
+        </div>
+
+        <!-- Box Pix Assinatura -->
+        <div class="p-4 rounded-2xl bg-zinc-900 border border-amber-500/40 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-amber-400">Plano Profissional (30 dias)</span>
+            <span class="text-base font-black text-white tabular-nums">R$ 29,90/mês</span>
+          </div>
+          <p class="text-[11px] text-zinc-400 leading-relaxed">
+            Libere o contato direto no WhatsApp de todos os moradores da sua região. O lucro do serviço é 100% seu.
+          </p>
+          <div class="pt-1">
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Chave Pix Copia e Cola</label>
+            <div class="flex gap-2">
+              <input
+                type="text"
+                id="proPixKeyInput"
+                readonly
+                value="00020126650014BR.GOV.BCB.PIX0122scherer1992@icloud.com0218OrcamentoRelampago520400005303986540529.905802BR5916CRISTIAN SCHERER6009SAO PAULO62070503***6304A1B2"
+                class="flex-1 bg-black border border-zinc-700 rounded-xl px-3 py-2 text-[10px] font-mono text-zinc-300 outline-none"
+              />
+              <button
+                type="button"
+                onclick="copyProPixKey()"
+                class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-extrabold text-amber-400 shrink-0"
+              >
+                Copiar
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-black font-black text-xs amber-glow transition-all flex items-center justify-center gap-2"
+        >
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          <span>Salvar Cadastro e Enviar Comprovante Pix</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="activateDemoProvider()"
+          class="w-full py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] font-bold text-zinc-400 hover:text-white transition-colors"
+        >
+          Testar agora no Modo Demonstração Grátis
+        </button>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- =====================================================================
+       MODAL: PAINEL ADMIN (3 CLIQUES NA LOGO)
+       ===================================================================== -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg bg-zinc-950 border border-zinc-800 rounded-3xl p-5 sm:p-6 shadow-2xl max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-zinc-800">
+        <div>
+          <h3 class="text-base font-black text-white">Painel Admin • Orçamento Relâmpago</h3>
+          <p class="text-xs text-zinc-400">Profissionais cadastrados e pedidos ativos</p>
+        </div>
+        <button type="button" onclick="document.getElementById('adminModal').classList.add('hidden')" class="p-2 rounded-xl bg-zinc-900 text-zinc-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="adminProvidersContainer" class="space-y-2.5"></div>
+    </div>
+  </div>
+
+
+  <!-- TOAST DE NOTIFICAÇÃO -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-2xl bg-zinc-900 border border-zinc-700 text-xs font-bold text-white shadow-2xl whitespace-nowrap">
+    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+    <span id="toastText">Salvo!</span>
+  </div>
+
+
+  <!-- =====================================================================
+       LÓGICA DO APLICATIVO
+       ===================================================================== -->
+  <script>
+    const ADMIN_WHATSAPP = "5551992743197";
+    const STORAGE_REQUESTS_KEY = "orcamento_relampago_requests_v1";
+    const STORAGE_PROVIDER_KEY = "orcamento_relampago_provider_v1";
+    const STORAGE_ALL_PROVIDERS_KEY = "orcamento_relampago_all_providers_v1";
+
+    const CATEGORIES = [
+      { name: "Elétrica", icon: "zap" },
+      { name: "Hidráulica", icon: "droplets" },
+      { name: "Ar-Condicionado", icon: "wind" },
+      { name: "Montagem de Móveis", icon: "hammer" },
+      { name: "Pintura", icon: "paintbrush" },
+      { name: "Pedreiro / Reformas", icon: "brick-wall" },
+      { name: "Chaveiro", icon: "key-round" },
+      { name: "Eletrodomésticos", icon: "plug" }
+    ];
+
+    let requestsList = [];
+    let currentProvider = null;
+    let selectedProFilter = "Todas";
+    let logoClicks = 0;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      loadInitialData();
+      renderCategorySelector();
+      renderProCategoryFilters();
+      updateProviderUI();
+      renderAllLists();
+      setupAdminTrigger();
+
+      requestAnimationFrame(() => {
+        const bar = document.getElementById("splashProgress");
+        if (bar) bar.style.width = "100%";
+      });
+
+      setTimeout(() => {
+        const splash = document.getElementById("splashScreen");
+        splash.classList.add("opacity-0");
+        setTimeout(() => {
+          splash.classList.add("hidden");
+          document.getElementById("mainApp").classList.remove("hidden");
+          document.getElementById("mainApp").classList.add("flex");
+          lucide.createIcons();
+        }, 250);
+      }, 2000);
+    });
+
+    function loadInitialData() {
+      try {
+        const savedReqs = localStorage.getItem(STORAGE_REQUESTS_KEY);
+        if (savedReqs) {
+          requestsList = JSON.parse(savedReqs);
+        } else {
+          // Exemplos iniciais para demonstração imediata
+          requestsList = [
+            {
+              id: "req_demo_1",
+              category: "Elétrica",
+              urgency: "Urgente (Hoje)",
+              description: "Chuveiro elétrico parou de esquentar e o disjuntor está desarmando. Preciso de eletricista hoje.",
+              location: "Centro, São Leopoldo",
+              whatsapp: "51999990001",
+              clientName: "Fernanda Alves",
+              status: "open",
+              createdAt: Date.now() - 1800000
+            },
+            {
+              id: "req_demo_2",
+              category: "Hidráulica",
+              urgency: "Esta Semana",
+              description: "Vazamento no sifão da pia da cozinha e troca de torneira gourmet.",
+              location: "Bairro Pinheiros, São Leopoldo",
+              whatsapp: "51999990002",
+              clientName: "Ricardo Mendes",
+              status: "open",
+              createdAt: Date.now() - 5400000
+            },
+            {
+              id: "req_demo_3",
+              category: "Ar-Condicionado",
+              urgency: "Urgente (Hoje)",
+              description: "Limpeza completa e carga de gás em Split 12.000 BTUs.",
+              location: "Scharlau, São Leopoldo",
+              whatsapp: "51999990003",
+              clientName: "Juliana Souza",
+              status: "open",
+              createdAt: Date.now() - 9200000
+            }
+          ];
+          saveRequests();
+        }
+
+        const savedPro = localStorage.getItem(STORAGE_PROVIDER_KEY);
+        if (savedPro) currentProvider = JSON.parse(savedPro);
+      } catch (e) {
+        requestsList = [];
+      }
+    }
+
+    function saveRequests() {
+      localStorage.setItem(STORAGE_REQUESTS_KEY, JSON.stringify(requestsList));
+    }
+
+    function switchMainView(view) {
+      const clientView = document.getElementById("clientView");
+      const proView = document.getElementById("proView");
+      const tabClient = document.getElementById("tabClientBtn");
+      const tabPro = document.getElementById("tabProBtn");
+
+      if (view === "client") {
+        clientView.classList.remove("hidden");
+        proView.classList.add("hidden");
+        tabClient.className = "py-3 rounded-xl text-xs font-black transition-all bg-amber-500 text-black shadow-md flex items-center justify-center gap-2";
+        tabPro.className = "py-3 rounded-xl text-xs font-bold transition-all text-zinc-400 hover:text-white flex items-center justify-center gap-2";
+      } else {
+        clientView.classList.add("hidden");
+        proView.classList.remove("hidden");
+        tabPro.className = "py-3 rounded-xl text-xs font-black transition-all bg-amber-500 text-black shadow-md flex items-center justify-center gap-2";
+        tabClient.className = "py-3 rounded-xl text-xs font-bold transition-all text-zinc-400 hover:text-white flex items-center justify-center gap-2";
+        renderProBoard();
+      }
+      lucide.createIcons();
+    }
+
+    function renderCategorySelector() {
+      const grid = document.getElementById("categoryGrid");
+      const currentCat = document.getElementById("reqCategory").value;
+
+      grid.innerHTML = CATEGORIES.map(cat => {
+        const active = cat.name === currentCat;
+        return `
+          <button
+            type="button"
+            onclick="selectCategory('${cat.name}')"
+            class="flex flex-col items-center justify-center gap-1.5 p-3 rounded-2xl border text-center transition-all ${
+              active
+                ? "bg-amber-500/20 border-2 border-amber-500 text-amber-300 font-black"
+                : "bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-white font-bold"
+            }"
+          >
+            <i data-lucide="${cat.icon}" class="w-5 h-5 ${active ? "text-amber-400" : "text-zinc-400"}"></i>
+            <span class="text-[11px] leading-tight">${cat.name}</span>
+          </button>
+        `;
+      }).join("");
+      lucide.createIcons();
+    }
+
+    function selectCategory(name) {
+      document.getElementById("reqCategory").value = name;
+      renderCategorySelector();
+    }
+
+    function selectUrgency(urg) {
+      document.getElementById("reqUrgency").value = urg;
+      document.querySelectorAll(".urg-btn").forEach(btn => {
+        if (btn.dataset.urg === urg) {
+          btn.className = "urg-btn py-2.5 px-2 rounded-xl bg-red-500/20 border-2 border-red-500 text-red-300 text-xs font-extrabold transition-all";
+        } else {
+          btn.className = "urg-btn py-2.5 px-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 text-xs font-bold transition-all";
+        }
+      });
+    }
+
+    function handleCreateRequest(event) {
+      event.preventDefault();
+      const category = document.getElementById("reqCategory").value;
+      const urgency = document.getElementById("reqUrgency").value;
+      const description = document.getElementById("reqDescription").value.trim();
+      const location = document.getElementById("reqLocation").value.trim();
+      const whatsapp = document.getElementById("reqWhatsapp").value.replace(/\D/g, "");
+      const clientName = document.getElementById("reqClientName").value.trim();
+
+      if (whatsapp.length < 10) {
+        showToast("Informe um WhatsApp válido com DDD.");
+        return;
+      }
+
+      const newReq = {
+        id: "req_" + Date.now(),
+        category,
+        urgency,
+        description,
+        location,
+        whatsapp,
+        clientName,
+        status: "open",
+        createdAt: Date.now()
+      };
+
+      requestsList.unshift(newReq);
+      saveRequests();
+      document.getElementById("requestForm").reset();
+      selectCategory("Elétrica");
+      selectUrgency("Urgente (Hoje)");
+      renderAllLists();
+      showToast("Pedido publicado no mural dos profissionais!");
+    }
+
+    function markRequestAsDone(id) {
+      requestsList = requestsList.map(r => r.id === id ? { ...r, status: "done" } : r);
+      saveRequests();
+      renderAllLists();
+      showToast("Pedido marcado como concluído!");
+    }
+
+    function renderAllLists() {
+      const openCount = requestsList.filter(r => r.status === "open").length;
+      document.getElementById("openRequestsCount").textContent = openCount;
+      renderClientRequests();
+      renderProBoard();
+    }
+
+    function renderClientRequests() {
+      const container = document.getElementById("clientRequestsList");
+      if (requestsList.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center rounded-2xl bg-zinc-950 border border-zinc-800 text-xs text-zinc-500">Nenhum pedido publicado ainda.</div>`;
+        return;
+      }
+
+      container.innerHTML = requestsList.map(r => {
+        const isDone = r.status === "done";
+        return `
+          <div class="rounded-2xl bg-zinc-950 border ${isDone ? "border-zinc-900 opacity-60" : "border-zinc-800"} p-4">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-400 text-[11px] font-black">
+                  ${escapeHTML(r.category)}
+                </span>
+                <span class="text-[11px] font-bold text-zinc-400">
+                  ${escapeHTML(r.urgency)}
+                </span>
+              </div>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+                isDone ? "bg-emerald-500/20 text-emerald-400" : "bg-zinc-800 text-zinc-300"
+              }">
+                ${isDone ? "Concluído" : "Aberto"}
+              </span>
+            </div>
+
+            <p class="text-sm font-bold text-white mb-1.5">${escapeHTML(r.description)}</p>
+            <p class="text-xs text-zinc-400 mb-3">
+              📍 ${escapeHTML(r.location)} • 👤 ${escapeHTML(r.clientName)}
+            </p>
+
+            ${!isDone ? `
+              <button
+                type="button"
+                onclick="markRequestAsDone('${r.id}')"
+                class="w-full py-2.5 rounded-xl bg-zinc-900 hover:bg-emerald-500/20 border border-zinc-700 hover:border-emerald-500/40 text-xs font-extrabold text-zinc-300 hover:text-emerald-300 transition-colors"
+              >
+                ✓ Já fechei orçamento / Encerrar pedido
+              </button>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderProCategoryFilters() {
+      const bar = document.getElementById("proCategoryFilterBar");
+      const allCats = ["Todas", ...CATEGORIES.map(c => c.name)];
+      bar.innerHTML = allCats.map(cat => {
+        const active = cat === selectedProFilter;
+        return `
+          <button
+            type="button"
+            onclick="setProFilter('${cat}')"
+            class="px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap transition-all ${
+              active
+                ? "bg-amber-500 text-black"
+                : "bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800"
+            }"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function setProFilter(cat) {
+      selectedProFilter = cat;
+      renderProCategoryFilters();
+      renderProBoard();
+    }
+
+    function renderProBoard() {
+      const board = document.getElementById("proRequestsBoard");
+      const search = (document.getElementById("proSearchInput")?.value || "").toLowerCase();
+
+      const openFiltered = requestsList.filter(r => {
+        if (r.status !== "open") return false;
+        if (selectedProFilter !== "Todas" && r.category !== selectedProFilter) return false;
+        if (search) {
+          const blob = `${r.category} ${r.description} ${r.location} ${r.clientName}`.toLowerCase();
+          if (!blob.includes(search)) return false;
+        }
+        return true;
+      });
+
+      if (openFiltered.length === 0) {
+        board.innerHTML = `
+          <div class="p-8 text-center rounded-3xl bg-zinc-950 border border-zinc-800">
+            <p class="text-sm font-black text-white mb-1">Nenhum pedido aberto neste filtro</p>
+            <p class="text-xs text-zinc-400">Tente selecionar "Todas" as categorias acima.</p>
+          </div>
+        `;
+        return;
+      }
+
+      board.innerHTML = openFiltered.map(r => {
+        const timeAgo = formatTimeAgo(r.createdAt);
+        return `
+          <div class="rounded-3xl bg-zinc-950 border border-zinc-800 hover:border-amber-500/50 p-4 sm:p-5 transition-all">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-400 text-xs font-black">
+                  ${escapeHTML(r.category)}
+                </span>
+                <span class="px-2 py-0.5 rounded-md bg-red-500/15 text-red-400 text-[11px] font-extrabold">
+                  ${escapeHTML(r.urgency)}
+                </span>
+              </div>
+              <span class="text-[11px] text-zinc-500 font-semibold">${timeAgo}</span>
+            </div>
+
+            <p class="text-sm sm:text-base font-bold text-white leading-snug mb-2">
+              ${escapeHTML(r.description)}
+            </p>
+
+            <div class="flex items-center justify-between text-xs text-zinc-400 mb-4">
+              <span>📍 <strong class="text-zinc-200">${escapeHTML(r.location)}</strong></span>
+              <span>👤 ${escapeHTML(r.clientName)}</span>
+            </div>
+
+            <button
+              type="button"
+              onclick="sendQuoteToClient('${r.id}')"
+              class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-black font-black text-xs transition-all flex items-center justify-center gap-2"
+            >
+              <i data-lucide="message-circle" class="w-4 h-4 stroke-[2.5]"></i>
+              <span>Enviar Orçamento no WhatsApp</span>
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      lucide.createIcons();
+    }
+
+    function sendQuoteToClient(reqId) {
+      if (!currentProvider || !currentProvider.active) {
+        showToast("Ative seu perfil profissional para liberar o WhatsApp do cliente!");
+        openProviderModal();
+        return;
+      }
+
+      const req = requestsList.find(r => r.id === reqId);
+      if (!req) return;
+
+      const cleanPhone = String(req.whatsapp).replace(/\D/g, "");
+      const fullPhone = cleanPhone.startsWith("55") ? cleanPhone : `55${cleanPhone}`;
+
+      const msg =
+        `Olá, *${req.clientName}*! Vi seu pedido de *${req.category}* no *Orçamento Relâmpago* ⚡\n\n` +
+        `📋 *Serviço:* ${req.description}\n` +
+        `👷 *Profissional:* ${currentProvider.name}\n\n` +
+        `Posso te passar um orçamento agora mesmo. Qual o melhor horário para conversarmos?`;
+
+      window.open(`https://wa.me/${fullPhone}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    // =========================================================================
+    // PORTAL DO PROFISSIONAL & PIX
+    // =========================================================================
+    function openProviderModal() {
+      const modal = document.getElementById("providerModal");
+      if (currentProvider) {
+        document.getElementById("proNameInput").value = currentProvider.name || "";
+        document.getElementById("proSpecialtyInput").value = currentProvider.specialty || "Todas";
+        document.getElementById("proPhoneInput").value = currentProvider.phone || "";
+        document.getElementById("proCityInput").value = currentProvider.city || "";
+      }
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      lucide.createIcons();
+    }
+
+    function closeProviderModal() {
+      const modal = document.getElementById("providerModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function copyProPixKey() {
+      const input = document.getElementById("proPixKeyInput");
+      navigator.clipboard.writeText(input.value).then(() => {
+        showToast("Chave Pix copiada!");
+      }).catch(() => {
+        input.select();
+        document.execCommand("copy");
+        showToast("Chave Pix copiada!");
+      });
+    }
+
+    function handleSaveProvider(event) {
+      event.preventDefault();
+      const name = document.getElementById("proNameInput").value.trim();
+      const specialty = document.getElementById("proSpecialtyInput").value;
+      const phone = document.getElementById("proPhoneInput").value.trim();
+      const city = document.getElementById("proCityInput").value.trim();
+
+      currentProvider = {
+        id: "pro_" + Date.now(),
+        name,
+        specialty,
+        phone,
+        city,
+        active: true,
+        activatedAt: Date.now()
+      };
+
+      saveProviderToList(currentProvider);
+      localStorage.setItem(STORAGE_PROVIDER_KEY, JSON.stringify(currentProvider));
+      updateProviderUI();
+      closeProviderModal();
+      switchMainView("pro");
+
+      const msgAdmin =
+        `Olá! Acabei de ativar meu perfil no *Orçamento Relâmpago* ⚡\n\n` +
+        `👷 *Profissional:* ${name}\n` +
+        `🛠️ *Área:* ${specialty}\n` +
+        `📍 *Região:* ${city}\n` +
+        `💳 *Plano:* R$ 29,90/mês via Pix\n\n` +
+        `_(Segue comprovante abaixo)_`;
+
+      window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(msgAdmin)}`, "_blank");
+      showToast("Perfil profissional ativado!");
+    }
+
+    function activateDemoProvider() {
+      const name = document.getElementById("proNameInput").value.trim() || "Profissional Parceiro";
+      const specialty = document.getElementById("proSpecialtyInput").value || "Todas";
+      const phone = document.getElementById("proPhoneInput").value.trim() || "(51) 99999-9999";
+      const city = document.getElementById("proCityInput").value.trim() || "Região Local";
+
+      currentProvider = {
+        id: "pro_demo_" + Date.now(),
+        name,
+        specialty,
+        phone,
+        city,
+        active: true,
+        demo: true
+      };
+
+      saveProviderToList(currentProvider);
+      localStorage.setItem(STORAGE_PROVIDER_KEY, JSON.stringify(currentProvider));
+      updateProviderUI();
+      closeProviderModal();
+      switchMainView("pro");
+      showToast("Modo demonstração ativado! Teste o envio no WhatsApp.");
+    }
+
+    function saveProviderToList(proObj) {
+      try {
+        const list = JSON.parse(localStorage.getItem(STORAGE_ALL_PROVIDERS_KEY) || "[]");
+        list.unshift(proObj);
+        localStorage.setItem(STORAGE_ALL_PROVIDERS_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function updateProviderUI() {
+      const headerBtn = document.getElementById("providerHeaderBtnText");
+      const bannerTitle = document.getElementById("proBannerTitle");
+      const bannerSub = document.getElementById("proBannerSub");
+
+      if (currentProvider && currentProvider.active) {
+        headerBtn.textContent = currentProvider.name.split(" ")[0];
+        bannerTitle.textContent = `✓ Perfil Ativo: ${currentProvider.name}`;
+        bannerSub.textContent = `${currentProvider.specialty} • ${currentProvider.city}`;
+        if (currentProvider.specialty && currentProvider.specialty !== "Todas") {
+          selectedProFilter = currentProvider.specialty;
+          renderProCategoryFilters();
+        }
+      }
+    }
+
+    // =========================================================================
+    // ADMIN OCULTO (3 CLIQUES NA LOGO)
+    // =========================================================================
+    function setupAdminTrigger() {
+      const el = document.getElementById("brandLogoTrigger");
+      if (!el) return;
+      el.addEventListener("click", () => {
+        logoClicks++;
+        if (logoClicks >= 3) {
+          logoClicks = 0;
+          openAdminModal();
+        }
+        setTimeout(() => { logoClicks = 0; }, 1500);
+      });
+    }
+
+    function openAdminModal() {
+      const container = document.getElementById("adminProvidersContainer");
+      const list = JSON.parse(localStorage.getItem(STORAGE_ALL_PROVIDERS_KEY) || "[]");
+
+      if (list.length === 0) {
+        container.innerHTML = `<p class="text-xs text-zinc-400 text-center py-6">Nenhum profissional cadastrado neste navegador ainda.</p>`;
+      } else {
+        container.innerHTML = list.map(p => `
+          <div class="p-3.5 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-between gap-3">
+            <div>
+              <p class="text-sm font-black text-white">${escapeHTML(p.name)}</p>
+              <p class="text-xs text-zinc-400">${escapeHTML(p.specialty)} • ${escapeHTML(p.city)}</p>
+              <p class="text-[11px] text-amber-400 font-bold mt-0.5">${escapeHTML(p.phone)}</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-black">
+              ATIVO
+            </span>
+          </div>
+        `).join("");
+      }
+
+      const modal = document.getElementById("adminModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // UTILITÁRIOS
+    // =========================================================================
+    function formatPhoneInput(input) {
+      let v = input.value.replace(/\D/g, "").slice(0, 11);
+      if (v.length > 6) v = `(${v.slice(0, 2)}) ${v.slice(2, 7)}-${v.slice(7)}`;
+      else if (v.length > 2) v = `(${v.slice(0, 2)}) ${v.slice(2)}`;
+      input.value = v;
+    }
+
+    function formatTimeAgo(ts) {
+      const diffMin = Math.max(1, Math.floor((Date.now() - Number(ts)) / 60000));
+      if (diffMin < 60) return `há ${diffMin} min`;
+      const diffH = Math.floor(diffMin / 60);
+      if (diffH < 24) return `há ${diffH}h`;
+      return `há ${Math.floor(diffH / 24)}d`;
+    }
+
+    function escapeHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      document.getElementById("toastText").textContent = msg;
+      el.classList.remove("hidden");
+      el.classList.add("flex");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add("hidden");
+        el.classList.remove("flex");
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
