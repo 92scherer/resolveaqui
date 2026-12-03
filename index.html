@@ -9,8 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ResolveAqui!" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="manifest" href="./manifest.json?v=2" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=2" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=2" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -58,8 +59,16 @@
        SPLASH SCREEN (2 SEGUNDOS)
        ===================================================================== -->
   <div id="splashScreen" class="fixed inset-0 z-50 bg-black flex flex-col items-center justify-center px-5 text-center transition-opacity duration-300">
-    <div class="w-28 h-28 rounded-3xl bg-amber-500 flex items-center justify-center text-black shadow-2xl amber-glow mb-5">
-      <i data-lucide="zap" class="w-16 h-16 stroke-[2.5] fill-black"></i>
+    <div class="w-40 h-40 rounded-3xl overflow-hidden flex items-center justify-center mb-4">
+      <img
+        src="./icon-192.png?v=2"
+        alt="ResolveAqui!"
+        class="w-full h-full object-contain scale-[1.25]"
+        onerror="this.style.display='none'; document.getElementById('splashFallbackIcon').classList.remove('hidden');"
+      />
+      <div id="splashFallbackIcon" class="hidden w-28 h-28 rounded-3xl bg-amber-500 flex items-center justify-center text-black shadow-2xl amber-glow">
+        <i data-lucide="zap" class="w-16 h-16 stroke-[2.5] fill-black"></i>
+      </div>
     </div>
     <h1 class="text-4xl sm:text-5xl font-black tracking-tight text-white">
       Resolve<span class="text-amber-400">Aqui!</span>
@@ -82,8 +91,16 @@
       <!-- CABEÇALHO -->
       <header class="flex items-center justify-between gap-2 pb-4 mb-4 border-b border-zinc-800/90">
         <div id="brandLogoTrigger" class="flex items-center gap-3 cursor-pointer select-none min-w-0">
-          <div class="w-12 h-12 rounded-2xl bg-amber-500 text-black flex items-center justify-center shadow-lg amber-glow shrink-0">
-            <i data-lucide="zap" class="w-7 h-7 stroke-[2.5] fill-black"></i>
+          <div class="w-14 h-14 rounded-2xl overflow-hidden flex items-center justify-center shrink-0">
+            <img
+              src="./icon-192.png?v=2"
+              alt="ResolveAqui!"
+              class="w-full h-full object-contain scale-[1.2]"
+              onerror="this.style.display='none'; document.getElementById('headerFallbackIcon').classList.remove('hidden');"
+            />
+            <div id="headerFallbackIcon" class="hidden w-12 h-12 rounded-2xl bg-amber-500 text-black flex items-center justify-center shadow-lg amber-glow">
+              <i data-lucide="zap" class="w-7 h-7 stroke-[2.5] fill-black"></i>
+            </div>
           </div>
           <div class="min-w-0">
             <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white leading-none truncate">
@@ -592,22 +609,17 @@
       }, 2000);
     });
 
-    // =========================================================================
-    // BANNER DISCRETO DE INSTALAÇÃO PWA (iPhone & Android)
-    // =========================================================================
     function setupPwaInstallBanner() {
       const banner = document.getElementById("pwaInstallBanner");
       const instructionEl = document.getElementById("pwaInstallInstruction");
       const nativeBtn = document.getElementById("pwaNativeInstallBtn");
       if (!banner) return;
 
-      // Não exibe se já estiver rodando como app instalado (standalone)
       const isStandalone =
         window.matchMedia("(display-mode: standalone)").matches ||
         window.navigator.standalone === true;
       if (isStandalone) return;
 
-      // Não exibe se o usuário já fechou o aviso
       if (localStorage.getItem(STORAGE_PWA_DISMISSED_KEY) === "1") return;
 
       const ua = window.navigator.userAgent || "";
@@ -661,9 +673,6 @@
       } catch (e) {}
     }
 
-    // =========================================================================
-    // COMUNICAÇÃO COM GOOGLE APPS SCRIPT
-    // =========================================================================
     async function callCloudAPI(payload) {
       const response = await fetch(APPS_SCRIPT_URL, {
         method: "POST",
